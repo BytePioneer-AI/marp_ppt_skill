@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -59,6 +59,15 @@
       margin: 10px 0 0;
       color: #e2e8f0;
       line-height: 1.6;
+    }
+    .hero-note {
+      margin-top: 14px;
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      border-radius: 999px;
+      color: #e0f2fe;
+      font-size: 14px;
     }
     .section {
       margin-top: 24px;
@@ -246,17 +255,18 @@
 <body>
   <main>
     <section class="hero">
-      <div class="eyebrow">Workflow Trace</div>
+      <div class="eyebrow">链路追踪</div>
       <h1>__RUN_NAME__</h1>
-      <p>Run directory: __RUN_PATH__</p>
-      <p>Generated at: __GENERATED_AT__</p>
-      <p>Source of truth: __TRACE_FILE_NAME__</p>
+      <div class="hero-note">本页面用于展示本次运行的链路跟踪与关键产物状态</div>
+      <p>运行目录：__RUN_PATH__</p>
+      <p>生成时间：__GENERATED_AT__</p>
+      <p>事实来源：__TRACE_FILE_NAME__</p>
     </section>
 
     <section class="section">
       <div class="section-header">
-        <h2>Run Summary</h2>
-        <span>Current snapshot from the run directory</span>
+        <h2>运行概览</h2>
+        <span>来自当前 run 目录的快照</span>
       </div>
       <div class="summary-grid">
         __SUMMARY_CARDS__
@@ -265,8 +275,8 @@
 
     <section class="section">
       <div class="section-header">
-        <h2>Timeline</h2>
-        <span>Appended events in execution order</span>
+        <h2>时间线</h2>
+        <span>按写入顺序追加的事件</span>
       </div>
       <div class="timeline">
         __TIMELINE_ITEMS__
@@ -275,16 +285,16 @@
 
     <section class="section">
       <div class="section-header">
-        <h2>Artifacts</h2>
-        <span>Expected files from the run contract</span>
+        <h2>产物</h2>
+        <span>根据 run 契约期望出现的文件</span>
       </div>
       <table class="artifact-table">
         <thead>
           <tr>
-            <th>Artifact</th>
-            <th>Status</th>
-            <th>Size</th>
-            <th>Last Modified</th>
+            <th>文件</th>
+            <th>状态</th>
+            <th>大小</th>
+            <th>最后修改时间</th>
           </tr>
         </thead>
         <tbody>

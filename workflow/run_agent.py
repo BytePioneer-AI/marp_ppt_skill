@@ -21,7 +21,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "theme-selection",
         "action": "prepare-theme-options",
         "status": "waiting",
-        "summary": "Initialized the run directory and prepared theme options. Waiting for explicit user theme selection.",
+        "summary": "已初始化运行目录并生成主题候选，等待用户明确选择主题。",
         "artifacts": ["brief.json", "theme-options.md", "research_notes.md"],
     },
     "theme-selected": {
@@ -29,7 +29,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "theme-selection",
         "action": "select-theme",
         "status": "completed",
-        "summary": "Selected a theme and unlocked downstream generation.",
+        "summary": "已选择主题，可以继续后续生成。",
         "artifacts": ["brief.json"],
     },
     "outline-started": {
@@ -37,7 +37,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "outline",
         "action": "generate-outline",
         "status": "started",
-        "summary": "Started outline generation.",
+        "summary": "开始生成大纲。",
         "artifacts": [],
     },
     "outline-completed": {
@@ -45,7 +45,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "outline",
         "action": "generate-outline",
         "status": "completed",
-        "summary": "Wrote outline.json and passed outline validation.",
+        "summary": "已写入 outline.json，且通过大纲校验。",
         "artifacts": ["outline.json"],
     },
     "outline-failed": {
@@ -53,7 +53,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "outline",
         "action": "generate-outline",
         "status": "failed",
-        "summary": "Outline generation or validation failed.",
+        "summary": "大纲生成或校验失败。",
         "artifacts": ["outline.json"],
     },
     "content-started": {
@@ -61,7 +61,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "content",
         "action": "generate-deck-content",
         "status": "started",
-        "summary": "Started structured slide and deck generation.",
+        "summary": "开始生成结构化页面内容和最终文稿。",
         "artifacts": [],
     },
     "content-completed": {
@@ -69,7 +69,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "content",
         "action": "generate-deck-content",
         "status": "completed",
-        "summary": "Wrote slides.json and deck.md and passed content validations.",
+        "summary": "已写入 slides.json 和 deck.md，且通过内容校验。",
         "artifacts": ["slides.json", "deck.md"],
     },
     "content-failed": {
@@ -77,7 +77,7 @@ TRACE_EVENT_REGISTRY: dict[str, dict] = {
         "stage": "content",
         "action": "generate-deck-content",
         "status": "failed",
-        "summary": "Structured slide generation, deck assembly, or validation failed.",
+        "summary": "结构化页面生成、文稿组装或校验失败。",
         "artifacts": ["slides.json", "deck.md"],
     },
 }
@@ -257,7 +257,7 @@ def select_theme(args: argparse.Namespace) -> int:
     record_named_trace(
         run_dir,
         "theme-selected",
-        summary=f"Selected theme `{args.theme}` and unlocked downstream generation.",
+        summary=f"已选择主题 `{args.theme}`，可以继续后续生成。",
         meta={
             "theme_id": args.theme,
             "theme_name": chosen_theme.get("name", args.theme),
@@ -299,7 +299,7 @@ def run_check(args: argparse.Namespace) -> int:
                 stage="validation",
                 action=f"validate-{label}",
                 status="skipped",
-                summary=f"Skipped {label} validation because the target file does not exist.",
+                summary=f"已跳过 {label} 校验，因为目标文件不存在。",
                 artifacts=[target.name],
             )
             overall = 1
@@ -310,7 +310,7 @@ def run_check(args: argparse.Namespace) -> int:
             stage="validation",
             action=f"validate-{label}",
             status="started",
-            summary=f"Started {label} validation.",
+            summary=f"开始 {label} 校验。",
             artifacts=[target.name],
         )
         completed = subprocess.run(
@@ -324,7 +324,7 @@ def run_check(args: argparse.Namespace) -> int:
                 stage="validation",
                 action=f"validate-{label}",
                 status="failed",
-                summary=f"{label} validation failed with exit code {completed.returncode}.",
+                summary=f"{label} 校验失败，退出码为 {completed.returncode}。",
                 artifacts=[target.name],
             )
             overall = completed.returncode
@@ -335,7 +335,7 @@ def run_check(args: argparse.Namespace) -> int:
                 stage="validation",
                 action=f"validate-{label}",
                 status="completed",
-                summary=f"{label} validation passed.",
+                summary=f"{label} 校验通过。",
                 artifacts=[target.name],
             )
     record_trace(
@@ -344,7 +344,7 @@ def run_check(args: argparse.Namespace) -> int:
         stage="validation",
         action="quality-checks",
         status="completed" if overall == 0 else "failed",
-        summary="Finished running all available validators." if overall == 0 else "Finished validators with one or more failures.",
+        summary="已完成所有可用校验。" if overall == 0 else "校验流程结束，但存在一个或多个失败项。",
         artifacts=["outline.json", "slides.json", "deck.md"],
     )
     return overall
@@ -369,7 +369,7 @@ def run_export(args: argparse.Namespace) -> int:
         stage="export",
         action="export-pptx",
         status="started",
-        summary="Started exporting deck.md to PPTX.",
+        summary="开始将 deck.md 导出为 PPTX。",
         artifacts=["deck.md", output_path.name],
         meta={"editable": str(bool(args.editable)).lower()},
     )
@@ -380,7 +380,7 @@ def run_export(args: argparse.Namespace) -> int:
         stage="export",
         action="export-pptx",
         status="completed" if completed.returncode == 0 else "failed",
-        summary="Exported deck.pptx successfully." if completed.returncode == 0 else f"PPTX export failed with exit code {completed.returncode}.",
+        summary="已成功导出 PPTX。" if completed.returncode == 0 else f"PPTX 导出失败，退出码为 {completed.returncode}。",
         artifacts=["deck.md", output_path.name],
         meta={"editable": str(bool(args.editable)).lower()},
     )
