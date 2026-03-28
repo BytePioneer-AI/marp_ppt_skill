@@ -1,0 +1,99 @@
+---
+name: marp-agent-main
+description: "Use this skill when the user wants to generate a Marp presentation, PPT, slides, or deck. It applies when the full generation workflow should start from inputs such as topic, audience, style, or similar briefing details."
+---
+
+# Marp Agent Main
+
+Use this skill as the workflow entrypoint for the repo.
+
+## Goal
+
+Turn a short user brief into a ready-to-run deck generation task, then route it through theme selection, outline generation, and content generation.
+
+## Required inputs
+
+- User request
+- Target audience if available
+- Tone or style preference if available
+
+## Read first
+
+- `configs/page_rules.yaml`
+- `configs/themes.yaml`
+- `configs/generation_rules.yaml`
+
+## Workflow
+
+### Stage 1. Parse the brief
+
+- Extract or infer:
+  - `topic`
+  - `audience`
+  - `tone`
+  - `constraints`
+  - `keywords`
+- Write or update `brief.json`.
+- Keep the brief concise and structured.
+
+### Stage 2. Recommend themes
+
+- Score themes from `configs/themes.yaml` against the topic, audience, and tone.
+- Recommend exactly 3 themes.
+- Give each theme a one-line rationale.
+- Write or update `theme-options.md`.
+
+### Stage 3. Prepare research log
+
+- Create or update `research_notes.md` even when no search is needed.
+- Do not search by default.
+- Use Codex built-in web search only when:
+  - the topic contains unfamiliar proper nouns or domain terms
+  - the background page needs factual support
+  - the value page would benefit from concrete examples or stronger wording
+- If you search, record:
+  - query used
+  - useful findings
+  - ignored findings and why they were ignored
+
+### Stage 4. Resolve theme selection
+
+- Always stop after writing `brief.json`, `theme-options.md`, and `research_notes.md`.
+- Ask the user to choose one theme before continuing.
+- Do not auto-pick a theme, even if one option looks like the best match.
+- Persist the selection through `python workflow/run_agent.py select-theme --run <run-dir> --theme <theme-id>` so the choice is written into `brief.json` and recorded in the trace.
+
+### Stage 5. Hand off downstream
+
+- After the user selects a theme, write the chosen theme into `brief.json`.
+- Then invoke `marp-outline` to write `outline.json`.
+- Then invoke `marp-content` to write `slides.json` and `deck.md`.
+
+## Trace logging
+
+- Treat `trace.jsonl` as the source of truth for workflow history and `trace.html` as its rendered view.
+- Prefer `python workflow/run_agent.py mark --run <run-dir> --event <event-id>` for standard trace events.
+- Reserve `python scripts/trace_event.py ...` for low-level debugging or non-standard events that are not covered by the predefined event list.
+- Prefer deterministic commands for user-facing transitions, especially theme selection.
+
+## Output contract
+
+Leave the run directory in one of these valid states:
+
+- Waiting for theme selection:
+  - `brief.json`
+  - `theme-options.md`
+  - `research_notes.md`
+- Ready for downstream generation:
+  - the user has explicitly chosen a theme
+  - `selected_theme` is set in `brief.json`
+  - downstream skills can continue without re-parsing the request
+
+## Guardrails
+
+- Treat this skill as workflow orchestration, not slide writing
+- Do not write full slide content here
+- Do not skip theme recommendation
+- Do not auto-select a theme
+- Keep the deck fixed at 6 slides through downstream skills
+- Do not invent citations or exact metrics without searching

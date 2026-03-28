@@ -1,7 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(*)"
+      "Bash(*)",
+      "Bash(mkdir -p \"/d/work/code/ppt/.claude/skills\")",
+      "Bash(cp -r \"/d/work/code/ppt/.agents/skills/marp-agent-main\" \"/d/work/code/ppt/.claude/skills/\")",
+      "Bash(cp -r \"/d/work/code/ppt/.agents/skills/marp-outline\" \"/d/work/code/ppt/.claude/skills/\")",
+      "Bash(cp -r \"/d/work/code/ppt/.agents/skills/marp-content\" \"/d/work/code/ppt/.claude/skills/\")"
     ]
   }
 }
