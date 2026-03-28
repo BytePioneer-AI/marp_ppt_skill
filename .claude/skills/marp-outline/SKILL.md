@@ -26,20 +26,19 @@ Generate the outline only. Do not write the full deck markdown here.
 ## Workflow
 
 1. Read `brief.json` and confirm `selected_theme` is present before generating anything.
-2. Read `research_notes.md` and only use search when the existing context is not enough.
+2. Read `research_notes.md` and confirm it already contains at least one real search log when `search_mode` is `required`. If not, perform web search before outlining.
 3. Write `outline.json` in the required 6-slide order.
 4. Run `python scripts/validate_outline.py <outline.json>`.
 5. Only after validation passes, record completion and hand off to `marp-content`.
 
-## When to search
+## Search requirement
 
-Use Codex built-in web search only if:
-
-- the topic includes a specific product, framework, or emerging concept
-- the background page needs a sharper problem framing
-- the value page needs a more credible benefit statement
-
-Keep the search targeted. Do not turn outline generation into a research report. If you search, record the query, adopted findings, and ignored findings in `research_notes.md`.
+- If `brief.json` has `search_mode: required`, you must perform at least one Codex built-in web search before outline generation unless `research_notes.md` already contains a valid search log.
+- Keep the search targeted. Do not turn outline generation into a research report.
+- Record each search in `research_notes.md` using:
+  - `Query: ...`
+  - `Adopted: ...`
+  - `Ignored: ...`
 
 ## Output format
 
@@ -90,6 +89,7 @@ After `outline.json` is written and validated, stop this skill and hand off to `
 - Before writing `outline.json`, append a started event:
   - `python workflow/run_agent.py mark --run <run-dir> --event outline-started`
 - If `selected_theme` is missing, stop and ask for theme selection instead of inferring one.
+- If required search notes are missing, stop only after performing and recording at least one search.
 - If `outline.json` cannot be generated or validation fails, append:
   - `python workflow/run_agent.py mark --run <run-dir> --event outline-failed`
 - If validation fails, do not continue to `marp-content`.

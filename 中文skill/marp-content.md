@@ -20,7 +20,7 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 
 1. 先确认 `outline.json` 已经存在，并且它是当前被批准的大纲输入。
 2. 将大纲中的每一页扩展为结构化页面内容。
-3. 仅在某一页确实需要事实支撑时才使用搜索。
+3. 如果 `search_mode` 为 `required` 且 `research_notes.md` 还没有真实搜索记录，必须先执行网页搜索再写内容。
 4. 写入 `slides.json`。
 5. 写入最终的 `deck.md`。
 6. 运行 `python scripts/validate_slides.py <slides.json>`。
@@ -65,13 +65,15 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 
 ## 搜索策略
 
-仅当搜索能显著提升页面质量时才搜索：
-
-- 为背景页补充定义或框架说明
-- 为流程页提供更好的过程拆解
-- 为价值页提供更有力的收益表述
-
-将任何来自搜索的洞见记录到 `research_notes.md`，包括查询词、采用的发现和忽略的发现。
+- 如果 `brief.json` 中的 `search_mode` 是 `required`，则在内容生成前必须至少完成一次 Codex 内置网页搜索。
+- 搜索优先用于以下页面增强：
+  - 为背景页补充定义或框架说明
+  - 为流程页提供更好的过程拆解
+  - 为价值页提供更有力的收益表述
+- 将搜索洞见按以下格式记录到 `research_notes.md`：
+  - `Query: ...`
+  - `Adopted: ...`
+  - `Ignored: ...`
 
 ## 导出策略
 
@@ -98,6 +100,7 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 - 在开始扩写内容前，先写一条 started 事件：
   - `python workflow/run_agent.py mark --run <run-dir> --event content-started`
 - 如果 `outline.json` 缺失或不可用，就停止，不要生成部分下游产物。
+- 如果缺少必需的搜索记录，先补搜索并记录，再继续。
 - 如果 `slides.json` 生成失败，写入：
   - `python workflow/run_agent.py mark --run <run-dir> --event content-failed`
   然后停止。

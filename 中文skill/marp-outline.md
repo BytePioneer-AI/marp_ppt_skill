@@ -26,20 +26,19 @@ description: "当演示文稿简报已经存在，并且你需要生成整份文
 ## 工作流
 
 1. 先读取 `brief.json`，确认其中已经存在 `selected_theme`，再开始生成。
-2. 读取 `research_notes.md`，只有在现有上下文不足时才考虑搜索。
+2. 读取 `research_notes.md`，如果 `search_mode` 为 `required` 且还没有真实搜索记录，必须先执行网页搜索再生成大纲。
 3. 按固定的 6 页顺序写入 `outline.json`。
 4. 运行 `python scripts/validate_outline.py <outline.json>`。
 5. 只有在校验通过后，才记录完成并交接给 `marp-content`。
 
-## 何时搜索
+## 搜索要求
 
-仅在以下情况下使用 Codex 内置网页搜索：
-
-- 主题包含特定产品、框架或新兴概念
-- 背景页需要更清晰的问题定义
-- 价值页需要更可信的收益表述
-
-保持搜索聚焦。不要把大纲生成变成一份研究报告。如果执行了搜索，把查询词、采用的发现和忽略的发现都记录到 `research_notes.md`。
+- 如果 `brief.json` 中的 `search_mode` 是 `required`，则在大纲生成前必须至少完成一次 Codex 内置网页搜索，除非 `research_notes.md` 已经包含有效搜索记录。
+- 保持搜索聚焦，不要把大纲生成变成研究报告。
+- 每次搜索都要按以下格式记录到 `research_notes.md`：
+  - `Query: ...`
+  - `Adopted: ...`
+  - `Ignored: ...`
 
 ## 输出格式
 
@@ -90,6 +89,7 @@ description: "当演示文稿简报已经存在，并且你需要生成整份文
 - 在写入 `outline.json` 之前，先写一条 started 事件：
   - `python workflow/run_agent.py mark --run <run-dir> --event outline-started`
 - 如果 `selected_theme` 缺失，就停止并要求先完成主题选择，而不是自行推断。
+- 如果缺少必需的搜索记录，先补搜索并记录，再继续。
 - 如果 `outline.json` 无法生成，或校验失败，写入：
   - `python workflow/run_agent.py mark --run <run-dir> --event outline-failed`
 - 如果校验失败，不要继续进入 `marp-content`。

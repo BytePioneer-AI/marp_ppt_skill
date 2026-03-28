@@ -205,6 +205,7 @@ def init_run(args: argparse.Namespace) -> int:
             "固定 6 页",
             "页型顺序固定",
             "输出 outline.json、slides.json、deck.md",
+            "必须至少执行一次搜索并记录到 research_notes.md",
         ],
         "keywords": [],
     }
@@ -212,7 +213,13 @@ def init_run(args: argparse.Namespace) -> int:
     save_text(run_dir / "theme-options.md", format_theme_options(top_themes))
     save_text(
         run_dir / "research_notes.md",
-        "# Research Notes\n\n- No research yet.\n- Add search queries and accepted findings here when generation requires them.\n",
+        "# Research Notes\n\n"
+        f"- search_mode: {args.search_mode}\n"
+        "- Status: Pending at least one web search before outline and content generation.\n\n"
+        "## Search Log\n"
+        "- Query: \n"
+        "- Adopted: \n"
+        "- Ignored: \n",
     )
     record_named_trace(
         run_dir,
@@ -228,6 +235,7 @@ def init_run(args: argparse.Namespace) -> int:
     print("Next steps:")
     print(f"- Review {run_dir / 'theme-options.md'}")
     print("- Ask the user to choose one theme")
+    print("- Run at least one web search and capture Query / Adopted / Ignored notes")
     print("- After the theme is confirmed, use `marp-outline` to write outline.json")
     print("- Then use `marp-content` to write slides.json and deck.md")
     return 0
@@ -284,15 +292,39 @@ def mark_trace(args: argparse.Namespace) -> int:
 def run_check(args: argparse.Namespace) -> int:
     run_dir = args.run.resolve()
     checks = [
-        ("outline", ROOT / "scripts" / "validate_outline.py", run_dir / "outline.json"),
-        ("slides", ROOT / "scripts" / "validate_slides.py", run_dir / "slides.json"),
-        ("marp", ROOT / "scripts" / "validate_marp.py", run_dir / "deck.md"),
+        (
+            "research",
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "validate_research.py"),
+                str(run_dir / "research_notes.md"),
+                "--brief",
+                str(run_dir / "brief.json"),
+            ],
+            [run_dir / "research_notes.md", run_dir / "brief.json"],
+        ),
+        (
+            "outline",
+            [sys.executable, str(ROOT / "scripts" / "validate_outline.py"), str(run_dir / "outline.json")],
+            [run_dir / "outline.json"],
+        ),
+        (
+            "slides",
+            [sys.executable, str(ROOT / "scripts" / "validate_slides.py"), str(run_dir / "slides.json")],
+            [run_dir / "slides.json"],
+        ),
+        (
+            "marp",
+            [sys.executable, str(ROOT / "scripts" / "validate_marp.py"), str(run_dir / "deck.md")],
+            [run_dir / "deck.md"],
+        ),
     ]
 
     overall = 0
-    for label, script, target in checks:
-        if not target.exists():
-            print(f"Skip {label}: missing {target}")
+    for label, command, targets in checks:
+        missing_targets = [target for target in targets if not target.exists()]
+        if missing_targets:
+            print(f"Skip {label}: missing {missing_targets[0]}")
             record_trace(
                 run_dir,
                 actor="workflow",
@@ -300,21 +332,21 @@ def run_check(args: argparse.Namespace) -> int:
                 action=f"validate-{label}",
                 status="skipped",
                 summary=f"已跳过 {label} 校验，因为目标文件不存在。",
-                artifacts=[target.name],
+                artifacts=[target.name for target in targets],
             )
             overall = 1
             continue
         record_trace(
             run_dir,
             actor="workflow",
-            stage="validation",
-            action=f"validate-{label}",
-            status="started",
-            summary=f"开始 {label} 校验。",
-            artifacts=[target.name],
-        )
+                stage="validation",
+                action=f"validate-{label}",
+                status="started",
+                summary=f"开始 {label} 校验。",
+                artifacts=[target.name for target in targets],
+            )
         completed = subprocess.run(
-            [sys.executable, str(script), str(target)],
+            command,
             check=False,
         )
         if completed.returncode != 0:
@@ -325,7 +357,7 @@ def run_check(args: argparse.Namespace) -> int:
                 action=f"validate-{label}",
                 status="failed",
                 summary=f"{label} 校验失败，退出码为 {completed.returncode}。",
-                artifacts=[target.name],
+                artifacts=[target.name for target in targets],
             )
             overall = completed.returncode
         else:
@@ -336,7 +368,7 @@ def run_check(args: argparse.Namespace) -> int:
                 action=f"validate-{label}",
                 status="completed",
                 summary=f"{label} 校验通过。",
-                artifacts=[target.name],
+                artifacts=[target.name for target in targets],
             )
     record_trace(
         run_dir,
@@ -345,7 +377,7 @@ def run_check(args: argparse.Namespace) -> int:
         action="quality-checks",
         status="completed" if overall == 0 else "failed",
         summary="已完成所有可用校验。" if overall == 0 else "校验流程结束，但存在一个或多个失败项。",
-        artifacts=["outline.json", "slides.json", "deck.md"],
+        artifacts=["brief.json", "research_notes.md", "outline.json", "slides.json", "deck.md"],
     )
     return overall
 
@@ -405,9 +437,9 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument("--slug", default="", help="Run directory name")
     init_parser.add_argument(
         "--search-mode",
-        choices=["on-demand", "none"],
-        default="on-demand",
-        help="Whether the content skills may use web search.",
+        choices=["required", "on-demand"],
+        default="required",
+        help="Whether the content skills must use web search or may use it on demand.",
     )
     init_parser.add_argument(
         "--force",

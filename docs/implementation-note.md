@@ -15,7 +15,7 @@
   - 给出 3 个主题样式候选
 - `marp-outline`
   - 生成固定 6 页大纲
-  - 在必要时触发搜索
+  - 在生成前强制触发至少一次搜索
 - `marp-content`
   - 生成每页结构化内容
   - 组装最终 Marp Markdown
@@ -50,7 +50,7 @@
   - 色板、字体和适用场景
 - `configs/generation_rules.yaml`
   - 产物契约
-  - 搜索策略
+  - 强制搜索策略
   - 质量门
 
 ### 手写实现
@@ -62,6 +62,7 @@
 - `scripts/*.py`
   - 规则校验
   - Marp 导出
+  - 研究记录校验
 
 ## 5. 如何做流程控制和质量控制
 
@@ -78,6 +79,7 @@
 - 单页文本长度有限制
 - Marp frontmatter 必须有效
 - 搜索记录要求写入 `research_notes.md`
+- `search_mode: required` 时，没有真实 Query / Adopted / Ignored 记录就不能通过 `check`
 
 ## 6. 如果继续优化
 
@@ -86,4 +88,3 @@
 - 给 `slides.json` 增加更严格的 schema
 - 在内容阶段加入按页重试，而不是整体重跑
 - 补充更多行业模板和版式
-

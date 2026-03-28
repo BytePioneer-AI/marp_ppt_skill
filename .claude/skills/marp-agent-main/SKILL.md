@@ -45,16 +45,17 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 
 ### Stage 3. Prepare research log
 
-- Create or update `research_notes.md` even when no search is needed.
-- Do not search by default.
-- Use Codex built-in web search only when:
-  - the topic contains unfamiliar proper nouns or domain terms
-  - the background page needs factual support
-  - the value page would benefit from concrete examples or stronger wording
-- If you search, record:
-  - query used
-  - useful findings
-  - ignored findings and why they were ignored
+- Create or update `research_notes.md`.
+- Always use Codex built-in web search at least once before handing off downstream.
+- Use the first search to strengthen one of these areas:
+  - problem framing for the background page
+  - module or process decomposition for the solution or flow page
+  - credible wording for the value page
+- Record every search using this minimum structure:
+  - `Query: ...`
+  - `Adopted: ...`
+  - `Ignored: ...`
+- Do not leave placeholder text in `research_notes.md`.
 
 ### Stage 4. Resolve theme selection
 

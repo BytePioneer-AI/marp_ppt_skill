@@ -9,17 +9,17 @@ artifact_contract:
 defaults:
   slide_count: 6
   theme_mode: "ask"
-  search_mode: "on-demand"
+  search_mode: "required"
 
 search_guidance:
   use_builtin_search_when:
-    - "用户输入包含陌生名词、产品名、方法论名词"
-    - "需要行业定义、趋势、案例或事实支撑"
-    - "需要把抽象主题转成更具体的背景和收益表达"
+    - "每次 run 至少执行一次内置搜索，并将结果记录到 research_notes.md"
+    - "优先补强背景页的问题定义、流程页的拆解依据或价值页的可信表达"
+    - "遇到陌生名词、产品名、方法论或行业术语时继续扩展搜索"
   avoid_search_when:
-    - "只是常识性表达"
-    - "搜索无法明显改善页面质量"
-  output_rule: "把搜索关键词、采用信息和放弃的信息记录到 research_notes.md。"
+    - "只复制营销文案，而不提炼可用于页面表达的结论"
+    - "引入无法追溯来源的精确指标或无法比较的 ROI 说法"
+  output_rule: "research_notes.md 必须至少包含一条 Query / Adopted / Ignored 搜索记录。"
 
 quality_gates:
   - "固定 6 页，且页型顺序不变"

@@ -20,7 +20,7 @@ This skill writes structured slide content, the final deck markdown, and the exp
 
 1. Confirm `outline.json` already exists and is the approved input.
 2. Expand each outline page into structured slide content.
-3. Use search only when a specific page materially needs factual support.
+3. Confirm `research_notes.md` already contains at least one real search log when `search_mode` is `required`. If not, perform web search before writing content.
 4. Write `slides.json`.
 5. Write final `deck.md`.
 6. Run `python scripts/validate_slides.py <slides.json>`.
@@ -65,13 +65,15 @@ This skill writes structured slide content, the final deck markdown, and the exp
 
 ## Search policy
 
-Search only when it improves the page materially:
-
-- definition or framing for the background page
-- a better process decomposition for the flow page
-- stronger benefit wording for the value page
-
-Record any search-derived insight in `research_notes.md`, including the query, adopted findings, and ignored findings.
+- If `brief.json` has `search_mode: required`, at least one Codex built-in web search must be completed and recorded before content generation.
+- Use search to improve one or more of these pages materially:
+  - definition or framing for the background page
+  - a stronger process decomposition for the flow page
+  - more credible benefit wording for the value page
+- Record search-derived insights in `research_notes.md` using:
+  - `Query: ...`
+  - `Adopted: ...`
+  - `Ignored: ...`
 
 ## Export policy
 
@@ -98,6 +100,7 @@ This skill is only complete when all of the following are true:
 - Before expanding the outline, append a started event:
   - `python workflow/run_agent.py mark --run <run-dir> --event content-started`
 - If `outline.json` is missing or unusable, stop and do not generate partial downstream outputs.
+- If required search notes are missing, perform and record search before generating downstream outputs.
 - If `slides.json` generation fails, append:
   - `python workflow/run_agent.py mark --run <run-dir> --event content-failed`
   and stop.

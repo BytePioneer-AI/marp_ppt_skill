@@ -51,6 +51,7 @@
   - 定义主题候选、色板、字体和适用场景
 - `generation_rules.yaml`
   - 定义产物契约、搜索策略和质量门
+  - 新建 run 默认要求至少一次真实搜索记录
 
 这个目录的作用是把经常变化的规则从 prompt 和脚本里抽离出来，便于说明“哪些部分是配置驱动”。
 
@@ -146,6 +147,8 @@
   - 校验每页结构化内容、长度和标题重复
 - `validate_marp.py`
   - 校验 `deck.md` 的 Marp frontmatter 和基础语法
+- `validate_research.py`
+  - 校验 `research_notes.md` 是否满足强制搜索要求
 - `export_marp.py`
   - 调用 Marp CLI 导出 `pptx`
 - `trace_event.py`
@@ -167,7 +170,7 @@
   - 记录用户主题选择
   - 提供统一的 `mark` 入口记录标准链路事件
   - 生成主题候选文件
-  - 串联校验、导出和链路渲染
+  - 串联研究校验、内容校验、导出和链路渲染
 
 它不直接替代 skill 写内容，而是承担流程骨架的角色。
 

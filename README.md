@@ -8,7 +8,7 @@
 
 - 固定输出 6 页 Marp PPT
 - 先给用户 3 个主题样式候选，并等待用户选择后再继续
-- 在需要事实支撑时，允许 skill 直接使用 Codex 内置搜索
+- 默认且必须使用 Codex 内置搜索，并把搜索轨迹写入 `research_notes.md`
 - 把规则校验和导出收敛到脚本，避免把一切都塞进 prompt
 - 用 `trace.jsonl` 和 `trace.html` 记录并展示一次 run 的上下游链路
 
@@ -20,11 +20,12 @@
   - 组织后续阶段的输出路径
 - `outline skill`
   - 严格按固定 6 页生成大纲
-  - 对陌生名词、行业概念、事实性内容按需搜索
+  - 生成前至少完成一次搜索并沉淀研究记录
 - `content skill`
   - 生成每页结构化内容和最终 `deck.md`
-  - 对需要案例、趋势、定义的页按需搜索
+  - 用搜索结果补强背景、流程或价值表达
 - `scripts`
+  - `validate_research.py`
   - `validate_outline.py`
   - `validate_slides.py`
   - `validate_marp.py`
@@ -77,7 +78,7 @@ python workflow/run_agent.py init ^
 - `runs/<slug>/trace.jsonl`
 - `runs/<slug>/trace.html`
 
-初始化后不会自动选择主题，必须先由用户确认一个主题，再继续生成 `outline.json`、`slides.json` 和 `deck.md`。
+初始化后不会自动选择主题，且后续生成前必须先完成至少一次搜索并写入 `research_notes.md`，再继续生成 `outline.json`、`slides.json` 和 `deck.md`。
 
 ### 3. 记录用户主题选择
 
@@ -110,6 +111,7 @@ python workflow/run_agent.py select-theme ^
 其中：
 
 - `marp-outline` 和 `marp-content` 在关键阶段应通过 `python workflow/run_agent.py mark --event ...` 追加标准事件
+- `python workflow/run_agent.py check` 会先校验 `research_notes.md` 是否满足强制搜索要求
 - 每次追加事件后都会自动刷新 `trace.html`
 
 ### 5. 运行校验
@@ -154,7 +156,7 @@ python workflow/run_agent.py export --run examples/ai-coding-agent
 
 - 生成阶段交给 skill，能体现 Codex 的 prompt / skill / workflow 能力
 - 页数、页型、字数、Marp 语法这类确定性规则交给脚本，更稳定也更容易解释
-- 搜索不单独做工具包装，而是作为 Codex 的内置能力嵌入 `outline` 和 `content` 两个 skill
+- 搜索不单独做工具包装，而是作为 Codex 的内置能力嵌入 skill，并通过 `validate_research.py` 做确定性校验
 - 链路追踪采用结构化日志 + HTML 渲染，便于演示状态流转和质量门
 
 ## 当前边界
@@ -163,4 +165,4 @@ python workflow/run_agent.py export --run examples/ai-coding-agent
 - skill 阶段的标准链路追踪依赖技能正文中的 `run_agent.py mark` 调用约定
 - `trace_event.py` 保留为低层调试和非标准事件补写工具
 - 如果本机没有可用浏览器，Marp CLI 的 `pptx` 导出可能失败，脚本会给出明确提示
-- 仓库内示例默认不强依赖实时联网搜索
+- 新建 run 默认强制使用搜索；老示例保留历史策略以便回放
