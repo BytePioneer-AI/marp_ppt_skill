@@ -1,6 +1,6 @@
 ---
 name: marp-agent-main
-description: "Use this skill when the user wants a presentation generated from a short brief, typically providing only a topic plus optional audience, tone, or emphasis."
+description: "Use this skill when the user wants to generate a Marp presentation, PPT, slides, or deck. It applies when the full generation workflow should start from inputs such as topic, audience, style, or similar briefing details."
 ---
 
 # Marp Agent Main

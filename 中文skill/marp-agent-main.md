@@ -1,6 +1,6 @@
 ---
 name: marp-agent-main-zh
-description: "当用户希望根据简短需求生成演示文稿时使用此技能，输入通常只包含主题，以及可选的受众、风格或重点要求。"
+description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck 时使用此技能。适用于从主题、受众、风格等信息启动整套生成流程的场景。"
 ---
 
 # Marp 主代理
