@@ -1,0 +1,29 @@
+artifact_contract:
+  brief_file: "brief.json"
+  theme_options_file: "theme-options.md"
+  research_file: "research_notes.md"
+  outline_file: "outline.json"
+  slides_file: "slides.json"
+  deck_file: "deck.md"
+
+defaults:
+  slide_count: 6
+  theme_mode: "ask"
+  search_mode: "on-demand"
+
+search_guidance:
+  use_builtin_search_when:
+    - "用户输入包含陌生名词、产品名、方法论名词"
+    - "需要行业定义、趋势、案例或事实支撑"
+    - "需要把抽象主题转成更具体的背景和收益表达"
+  avoid_search_when:
+    - "只是常识性表达"
+    - "搜索无法明显改善页面质量"
+  output_rule: "把搜索关键词、采用信息和放弃的信息记录到 research_notes.md。"
+
+quality_gates:
+  - "固定 6 页，且页型顺序不变"
+  - "每页标题简短，不要重复"
+  - "单页不要变成长文档"
+  - "Marp frontmatter 必须完整"
+  - "每页都给出 visual_hint，避免纯文本思路"

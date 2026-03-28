@@ -1,0 +1,121 @@
+themes:
+  - id: executive-blueprint
+    name: "Executive Blueprint"
+    tone:
+      - "专业简洁"
+      - "内部评审"
+      - "技术管理者"
+    fit:
+      - "方案汇报"
+      - "架构设计"
+      - "研发管理"
+    palette:
+      primary: "#0F172A"
+      secondary: "#E2E8F0"
+      accent: "#0EA5E9"
+      surface: "#F8FAFC"
+    font:
+      heading: "Aptos Display"
+      body: "Aptos"
+    style_hint: "深色封面，浅色内容页，强调结构、边界和决策信息。"
+
+  - id: trust-teal
+    name: "Trust Teal"
+    tone:
+      - "商务"
+      - "客户沟通"
+      - "专业简洁"
+    fit:
+      - "产品介绍"
+      - "解决方案"
+      - "客户演示"
+    palette:
+      primary: "#0F766E"
+      secondary: "#CCFBF1"
+      accent: "#115E59"
+      surface: "#F0FDFA"
+    font:
+      heading: "Aptos"
+      body: "Aptos"
+    style_hint: "以信任感和清晰度为主，适合客户方案和价值表达。"
+
+  - id: graphite-focus
+    name: "Graphite Focus"
+    tone:
+      - "极简"
+      - "专业简洁"
+      - "内部评审"
+    fit:
+      - "技术方案"
+      - "流程评审"
+      - "设计说明"
+    palette:
+      primary: "#1F2937"
+      secondary: "#E5E7EB"
+      accent: "#F59E0B"
+      surface: "#F9FAFB"
+    font:
+      heading: "Bahnschrift"
+      body: "Aptos"
+    style_hint: "高对比、低装饰，适合强调流程和模块边界。"
+
+  - id: commerce-slate
+    name: "Commerce Slate"
+    tone:
+      - "商务"
+      - "稳重"
+      - "客户沟通"
+    fit:
+      - "售前提案"
+      - "企业解决方案"
+      - "价值汇报"
+    palette:
+      primary: "#334155"
+      secondary: "#CBD5E1"
+      accent: "#F97316"
+      surface: "#F8FAFC"
+    font:
+      heading: "Cambria"
+      body: "Aptos"
+    style_hint: "稳重中带一点商务亮点，适合价值页和总结页。"
+
+  - id: signal-red
+    name: "Signal Red"
+    tone:
+      - "强结论"
+      - "高层汇报"
+      - "策略表达"
+    fit:
+      - "转型议题"
+      - "问题分析"
+      - "决策建议"
+    palette:
+      primary: "#7F1D1D"
+      secondary: "#FEE2E2"
+      accent: "#B91C1C"
+      surface: "#FEF2F2"
+    font:
+      heading: "Segoe UI Semibold"
+      body: "Segoe UI"
+    style_hint: "适合强调问题紧迫性和行动建议。"
+
+  - id: sage-brief
+    name: "Sage Brief"
+    tone:
+      - "克制"
+      - "文档感"
+      - "内部评审"
+    fit:
+      - "知识整理"
+      - "培训材料"
+      - "流程说明"
+    palette:
+      primary: "#3F6212"
+      secondary: "#ECFCCB"
+      accent: "#4D7C0F"
+      surface: "#F7FEE7"
+    font:
+      heading: "Georgia"
+      body: "Aptos"
+    style_hint: "偏文档型，适合解释概念、流程和知识体系。"
+

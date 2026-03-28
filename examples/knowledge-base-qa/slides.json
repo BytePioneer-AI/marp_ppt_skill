@@ -1,0 +1,161 @@
+{
+  "topic": "企业知识库问答系统",
+  "selected_theme": "trust-teal",
+  "slides": [
+    {
+      "index": 1,
+      "type": "cover",
+      "title": "企业知识库问答系统",
+      "objective": "建立产品定位与客户预期。",
+      "layout": "cover-split",
+      "visual_hint": "商务风封面，左侧是价值主张，右侧是客服、员工和知识库之间的关系图。",
+      "blocks": [
+        {
+          "kind": "subtitle",
+          "text": "让客户和员工更快获得可信答案"
+        },
+        {
+          "kind": "message",
+          "text": "把分散的文档、FAQ 和业务规则转成统一问答入口，提升服务体验和知识复用。"
+        },
+        {
+          "kind": "tag",
+          "text": "关键词：自助服务、统一知识、回答一致性"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 2,
+      "type": "background",
+      "title": "客户为什么先问不到答案",
+      "objective": "解释问题的业务背景。",
+      "layout": "compare-two-column",
+      "visual_hint": "左列列问题，右列列带来的业务影响，中间用箭头连接。",
+      "blocks": [
+        {
+          "kind": "problem",
+          "text": "知识分散在 FAQ、产品文档、培训资料和群消息里，用户不知道从哪里开始找。"
+        },
+        {
+          "kind": "problem",
+          "text": "即使搜到内容，也常常版本不一、口径不一，导致回答体验不稳定。"
+        },
+        {
+          "kind": "impact",
+          "text": "重复咨询挤占客服和实施团队时间，客户等待更久，满意度下降。"
+        },
+        {
+          "kind": "impact",
+          "text": "如果没有统一问答入口，企业积累下来的知识就无法形成服务能力。"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 3,
+      "type": "solution",
+      "title": "方案由三层能力组成",
+      "objective": "展示系统能力结构。",
+      "layout": "capability-stack",
+      "visual_hint": "三层堆栈图，每层用不同色块表示治理、检索和触达。",
+      "blocks": [
+        {
+          "kind": "layer",
+          "text": "知识治理层：汇聚文档、FAQ 和制度内容，建立更新规则、标签和权限边界。"
+        },
+        {
+          "kind": "layer",
+          "text": "检索理解层：把自然语言问题映射到最相关的知识片段，降低搜不到和搜不准。"
+        },
+        {
+          "kind": "layer",
+          "text": "服务触达层：通过客服工作台、门户或机器人，把答案稳定送到用户面前。"
+        },
+        {
+          "kind": "principle",
+          "text": "系统价值来自知识治理和服务闭环，不只是前端多了一个聊天框。"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 4,
+      "type": "flow",
+      "title": "从提问到回复的服务链路",
+      "objective": "说明实际运作流程。",
+      "layout": "process-chain",
+      "visual_hint": "五段式链路图，最后一段强调人工兜底和知识回写。",
+      "blocks": [
+        {
+          "kind": "step",
+          "text": "1. 用户提问：客户或员工以自然语言描述问题，不需要先理解目录结构。"
+        },
+        {
+          "kind": "step",
+          "text": "2. 知识召回：系统从权限范围内检索最相关的内容，并识别问题意图。"
+        },
+        {
+          "kind": "step",
+          "text": "3. 回答生成：按统一口径组织答案，必要时附带步骤、链接和出处。"
+        },
+        {
+          "kind": "step",
+          "text": "4. 升级兜底：如果答案不确定或超出权限，自动转人工并保留上下文。"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 5,
+      "type": "value",
+      "title": "客户和业务都能感知的收益",
+      "objective": "把价值转成客户语言。",
+      "layout": "value-cards",
+      "visual_hint": "三张商务卡片，从体验、效率和资产三侧呈现收益。",
+      "blocks": [
+        {
+          "kind": "value",
+          "text": "体验：用户更快获得一致答案，减少来回追问，提升自助服务完成率。"
+        },
+        {
+          "kind": "value",
+          "text": "运营：客服和实施团队减少重复答疑，把时间投入到复杂场景和高价值客户。"
+        },
+        {
+          "kind": "value",
+          "text": "资产：企业知识从静态文档转成可服务、可追踪、可持续优化的能力。"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 6,
+      "type": "summary",
+      "title": "先做可控闭环再逐步扩展",
+      "objective": "总结并给出下一步实施建议。",
+      "layout": "closing-checklist",
+      "visual_hint": "收尾页以三条实施建议为主，底部用一句商务结论收束。",
+      "blocks": [
+        {
+          "kind": "action",
+          "text": "先从一个明确场景切入，例如客户 FAQ、自助支持或内部知识问答。"
+        },
+        {
+          "kind": "action",
+          "text": "优先建立内容更新、权限控制和人工兜底机制，保证答案可信可控。"
+        },
+        {
+          "kind": "action",
+          "text": "在稳定运行后，再扩展到更多渠道、语种和业务流程。"
+        },
+        {
+          "kind": "closing",
+          "text": "企业知识库问答系统的关键不是回答得多快，而是把正确答案稳定送到正确的人。"
+        }
+      ],
+      "references": []
+    }
+  ]
+}
+

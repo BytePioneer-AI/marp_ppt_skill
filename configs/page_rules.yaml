@@ -1,0 +1,54 @@
+required_order:
+  - cover
+  - background
+  - solution
+  - flow
+  - value
+  - summary
+
+slide_labels:
+  cover: "封面"
+  background: "背景 / 问题"
+  solution: "方案设计"
+  flow: "核心流程"
+  value: "价值 / 收益"
+  summary: "总结"
+
+limits:
+  max_title_length: 28
+  max_blocks_per_slide: 4
+  max_block_text_length: 110
+  max_total_chars_per_slide: 320
+
+slide_rules:
+  cover:
+    objective: "用一句核心结论建立主题、对象和演示基调。"
+    preferred_layouts:
+      - "cover-hero"
+      - "cover-split"
+  background:
+    objective: "说明现状、痛点或外部压力，避免直接进入方案。"
+    preferred_layouts:
+      - "problem-grid"
+      - "compare-two-column"
+  solution:
+    objective: "给出方案结构、能力模块或设计原则。"
+    preferred_layouts:
+      - "architecture-map"
+      - "capability-stack"
+  flow:
+    objective: "把关键步骤讲清楚，让人理解系统如何运作。"
+    preferred_layouts:
+      - "process-chain"
+      - "swimlane"
+  value:
+    objective: "把收益表达成可感知、可比较的价值。"
+    preferred_layouts:
+      - "value-cards"
+      - "before-after"
+  summary:
+    objective: "收束信息，重申结论和下一步。"
+    preferred_layouts:
+      - "closing-checklist"
+      - "summary-callout"
+

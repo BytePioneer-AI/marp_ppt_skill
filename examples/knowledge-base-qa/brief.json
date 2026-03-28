@@ -1,0 +1,21 @@
+{
+  "request": "生成一份介绍“企业知识库问答系统”的演示文稿，面向客户，风格偏商务。",
+  "topic": "企业知识库问答系统",
+  "audience": "客户",
+  "tone": "商务",
+  "theme_mode": "auto",
+  "selected_theme": "trust-teal",
+  "search_mode": "on-demand",
+  "constraints": [
+    "固定 6 页",
+    "页型顺序固定",
+    "突出客户价值和业务场景"
+  ],
+  "keywords": [
+    "知识库问答",
+    "企业服务",
+    "客户支持",
+    "答案准确率"
+  ]
+}
+
