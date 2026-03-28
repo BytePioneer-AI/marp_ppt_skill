@@ -1,11 +1,11 @@
 ---
 name: marp-content-zh
-description: "当已存在经确认的大纲，并且你需要将其扩展为结构化页面内容和最终演示文稿 markdown 时使用此技能。"
+description: "当已存在经确认的大纲，并且你需要将其扩展为结构化页面内容、最终演示文稿 markdown 以及导出的 PPTX 时使用此技能。"
 ---
 
 # Marp 内容
 
-此技能既负责写结构化页面内容，也负责生成最终演示文稿。
+此技能负责生成结构化页面内容、最终演示文稿 markdown，以及导出的 PPTX。`deck.md` 是中间产物，`deck.pptx` 才是面向用户的最终交付物。
 
 ## 首先读取
 
@@ -18,10 +18,15 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 
 ## 职责
 
-1. 将大纲中的每一页扩展为结构化页面内容
-2. 仅在特定页面需要事实支撑时使用搜索
-3. 写入 `slides.json`
-4. 写入最终的 `deck.md`
+1. 先确认 `outline.json` 已经存在，并且它是当前被批准的大纲输入。
+2. 将大纲中的每一页扩展为结构化页面内容。
+3. 仅在某一页确实需要事实支撑时才使用搜索。
+4. 写入 `slides.json`。
+5. 写入最终的 `deck.md`。
+6. 运行 `python scripts/validate_slides.py <slides.json>`。
+7. 运行 `python scripts/validate_marp.py <deck.md>`。
+8. 只有在两个校验都通过后，才能通过 `python workflow/run_agent.py export --run <run-dir>` 导出最终 PPTX。
+9. 在 `deck.pptx` 成功生成前，不得宣告任务完成。
 
 ## `slides.json` 结构
 
@@ -56,6 +61,7 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 - 通过样式变量或 CSS 类体现主题
 - 优先使用简短要点、卡片式布局和双栏布局，而不是密集段落
 - 每一页都应通过布局或 HTML 结构体现出明确的视觉呈现方式
+- 编写 `deck.md` 时，要保证它可直接用于 `python workflow/run_agent.py export --run <run-dir>`
 
 ## 搜索策略
 
@@ -65,22 +71,55 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 - 为流程页提供更好的过程拆解
 - 为价值页提供更有力的收益表述
 
-将任何来自搜索的洞见记录到 `research_notes.md`。
+将任何来自搜索的洞见记录到 `research_notes.md`，包括查询词、采用的发现和忽略的发现。
 
-## 交接
+## 导出策略
 
-写完文件后，运行：
+- `deck.md` 不是最终交付物。
+- 两个校验都通过后，必须导出 `deck.pptx`。
+- 标准导出命令：
+  - `python workflow/run_agent.py export --run <run-dir>`
+- 当用户明确要求可编辑版时，使用：
+  - `python workflow/run_agent.py export --run <run-dir> --editable`
+- 不要跳过导出。
+- 如果只有 `slides.json` 和 `deck.md`，不得宣称已经完成。
 
-- `python scripts/validate_slides.py <slides.json>`
-- `python scripts/validate_marp.py <deck.md>`
+## 输出约定
 
-只有在校验通过后，才应导出演示文稿。
+只有在满足以下全部条件时，这个技能才算完成：
+
+- `slides.json` 已生成，并通过 `python scripts/validate_slides.py <slides.json>` 校验
+- `deck.md` 已生成，并通过 `python scripts/validate_marp.py <deck.md>` 校验
+- `deck.pptx` 已从 `deck.md` 成功导出
+- 用户无需额外手动导出，就可以直接使用 PPT
+
+## 失败处理
+
+- 在开始扩写内容前，先写一条 started 事件：
+  - `python workflow/run_agent.py mark --run <run-dir> --event content-started`
+- 如果 `outline.json` 缺失或不可用，就停止，不要生成部分下游产物。
+- 如果 `slides.json` 生成失败，写入：
+  - `python workflow/run_agent.py mark --run <run-dir> --event content-failed`
+  然后停止。
+- 如果 `deck.md` 生成失败，同样写入 failed 事件并停止。
+- 如果任一校验失败，写入 failed 事件并停止。不要导出。
+- 如果 PPTX 导出失败，也视为整个技能失败，写入 failed 事件并停止。
+- 只有 `deck.md` 但没有成功导出 `deck.pptx`，不算完成结果。
 
 ## 链路追踪
 
 - 在开始扩写内容前，先写一条 started 事件：
   - `python workflow/run_agent.py mark --run <run-dir> --event content-started`
-- 在 `slides.json` 和 `deck.md` 写完且两个校验都通过后，写一条 completed 事件：
+- 只有在 `slides.json`、`deck.md`、`deck.pptx` 都成功产出，且必需校验全部通过后，才写一条 completed 事件：
   - `python workflow/run_agent.py mark --run <run-dir> --event content-completed`
-- 如果生成或校验失败，在停止前用相同的 action 写一条 `--status failed` 事件。
+- 如果生成、校验或导出失败，在停止前写一条 failed 事件：
   - `python workflow/run_agent.py mark --run <run-dir> --event content-failed`
+
+## 约束
+
+- 不要在这里重新生成大纲
+- 不要修改页数或页面顺序
+- 不要跳过任一校验
+- 在两个校验通过前，不要导出
+- 不要把 `deck.md` 声称为最终交付物
+- 在 `deck.pptx` 存在前，不要宣告完成

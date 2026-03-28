@@ -9,7 +9,7 @@ Use this skill as the workflow entrypoint for the repo.
 
 ## Goal
 
-Turn a short user brief into a ready-to-run deck generation task, then route it through theme selection, outline generation, and content generation.
+Turn a short user brief into a ready-to-run deck generation task, then route it through theme selection, outline generation, and content generation. This skill does not finish the deck by itself. The final user-facing deliverable of the full workflow is `deck.pptx`. Downstream `deck.md` is an intermediate artifact, not the final delivery.
 
 ## Required inputs
 
@@ -62,12 +62,14 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 - Ask the user to choose one theme before continuing.
 - Do not auto-pick a theme, even if one option looks like the best match.
 - Persist the selection through `python workflow/run_agent.py select-theme --run <run-dir> --theme <theme-id>` so the choice is written into `brief.json` and recorded in the trace.
+- Do not invoke downstream generation until `selected_theme` is set in `brief.json`.
 
 ### Stage 5. Hand off downstream
 
-- After the user selects a theme, write the chosen theme into `brief.json`.
-- Then invoke `marp-outline` to write `outline.json`.
-- Then invoke `marp-content` to write `slides.json` and `deck.md`.
+- After the user selects a theme, ensure the chosen theme is written into `brief.json`.
+- Then invoke `marp-outline` to write and validate `outline.json`.
+- Then invoke `marp-content` to write `slides.json`, `deck.md`, validate both files, and export the final `deck.pptx`.
+- Do not treat `deck.md` as final completion. The workflow is only fully delivered after downstream export succeeds.
 
 ## Trace logging
 
@@ -89,6 +91,15 @@ Leave the run directory in one of these valid states:
   - `selected_theme` is set in `brief.json`
   - downstream skills can continue without re-parsing the request
 
+This skill must not claim the PPT is finished. `deck.pptx` is produced later by downstream execution.
+
+## Failure handling
+
+- If required inputs are missing or too ambiguous to form a usable brief, stop and ask the user for clarification.
+- If theme recommendation artifacts cannot be written, stop instead of proceeding to downstream skills.
+- If theme selection has not been explicitly confirmed by the user, do not continue.
+- If downstream generation later fails, do not reinterpret this skill as complete deck delivery.
+
 ## Guardrails
 
 - Treat this skill as workflow orchestration, not slide writing
@@ -97,3 +108,4 @@ Leave the run directory in one of these valid states:
 - Do not auto-select a theme
 - Keep the deck fixed at 6 slides through downstream skills
 - Do not invent citations or exact metrics without searching
+- Do not claim that `deck.md` or `slides.json` is the final deliverable

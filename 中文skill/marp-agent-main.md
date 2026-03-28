@@ -9,7 +9,7 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 
 ## 目标
 
-把一段简短用户需求转换为一个可继续执行的演示文稿生成任务，并将其路由到主题选择、大纲生成和内容生成阶段。
+把一段简短用户需求转换为一个可继续执行的演示文稿生成任务，并将其路由到主题选择、大纲生成和内容生成阶段。这个技能本身不会完成整份演示文稿的交付。整条工作流面向用户的最终交付物是 `deck.pptx`。下游产生的 `deck.md` 只是中间产物，不代表最终交付完成。
 
 ## 必需输入
 
@@ -62,12 +62,14 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 - 必须先让用户选择一个主题，再继续后续阶段
 - 即使某个主题看起来最匹配，也不要自动代用户选择
 - 通过 `python workflow/run_agent.py select-theme --run <run-dir> --theme <theme-id>` 持久化用户选择，这样既会写回 `brief.json`，也会写入链路追踪记录
+- 在 `brief.json` 的 `selected_theme` 设置完成前，不要启动下游生成
 
 ### 阶段 5：向下游交接
 
-- 用户选择主题后，先把选中的主题写回 `brief.json`
-- 然后调用 `marp-outline` 生成 `outline.json`
-- 然后调用 `marp-content` 生成 `slides.json` 和 `deck.md`
+- 用户选择主题后，先确保选中的主题已经写回 `brief.json`
+- 然后调用 `marp-outline` 生成并校验 `outline.json`
+- 再调用 `marp-content` 生成 `slides.json`、`deck.md`，完成校验，并导出最终的 `deck.pptx`
+- 不要把 `deck.md` 视为任务完成。只有下游导出成功后，整条工作流才算真正交付完成。
 
 ## 链路追踪
 
@@ -89,6 +91,15 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
   - `brief.json` 中已经设置 `selected_theme`
   - 下游技能无需重新解析请求即可继续执行
 
+这个技能不得宣称 PPT 已完成。`deck.pptx` 由下游阶段生成。
+
+## 失败处理
+
+- 如果必需输入缺失，或请求过于模糊而无法形成可用简报，就停止并向用户澄清。
+- 如果主题推荐相关产物无法写入，不要继续进入下游技能。
+- 如果用户没有明确确认主题选择，不要继续。
+- 如果下游阶段之后失败，也不要把这个技能误判为已经完成整份 PPT 交付。
+
 ## 约束
 
 - 把这个技能视为工作流编排器，而不是页面内容生成器
@@ -97,3 +108,4 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 - 不要自动选择主题
 - 通过下游技能保持演示文稿固定为 6 页
 - 未经搜索，不要编造引用或精确指标
+- 不要把 `deck.md` 或 `slides.json` 声称为最终交付物
