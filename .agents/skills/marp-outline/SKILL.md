@@ -1,6 +1,6 @@
 ---
 name: marp-outline
-description: Use this skill when a brief for a Marp deck already exists and you need to generate the fixed 6-slide outline in the required order: cover, background, solution, flow, value, summary.
+description: "Use this skill when a presentation brief already exists and you need to generate the deck outline."
 ---
 
 # Marp Outline
@@ -66,4 +66,3 @@ Write `outline.json` with this shape:
 ## Handoff
 
 After `outline.json` is complete, run `python scripts/validate_outline.py <outline.json>`.
-

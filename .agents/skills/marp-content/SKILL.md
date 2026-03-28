@@ -1,6 +1,6 @@
 ---
 name: marp-content
-description: Use this skill when an approved outline exists and you need to generate per-slide structured content plus the final 6-page Marp markdown deck, using on-demand web search only where factual support is genuinely helpful.
+description: "Use this skill when an approved outline already exists and you need to turn it into structured slide content and the final deck markdown."
 ---
 
 # Marp Content
@@ -75,4 +75,3 @@ After writing the files, run:
 - `python scripts/validate_marp.py <deck.md>`
 
 Only after validation should you export the deck.
-

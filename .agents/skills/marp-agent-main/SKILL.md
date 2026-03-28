@@ -1,11 +1,15 @@
 ---
 name: marp-agent-main
-description: Use this skill when the user wants a 6-page Marp presentation generated from a short brief, especially when the workflow should first recommend a few style themes, then produce an outline, structured slide content, and final Marp markdown.
+description: "Use this skill when the user wants a presentation generated from a short brief, typically providing only a topic plus optional audience, tone, or emphasis."
 ---
 
 # Marp Agent Main
 
-Run this skill as the entrypoint for the repo.
+Use this skill as the workflow entrypoint for the repo.
+
+## Goal
+
+Turn a short user brief into a ready-to-run deck generation task, then route it through theme selection, outline generation, and content generation.
 
 ## Required inputs
 
@@ -13,7 +17,7 @@ Run this skill as the entrypoint for the repo.
 - Target audience if available
 - Tone or style preference if available
 
-## Files to read first
+## Read first
 
 - `configs/page_rules.yaml`
 - `configs/themes.yaml`
@@ -21,52 +25,63 @@ Run this skill as the entrypoint for the repo.
 
 ## Workflow
 
-1. Parse the request into a brief with:
-   - `topic`
-   - `audience`
-   - `tone`
-   - `constraints`
-   - `keywords`
-2. Recommend exactly 3 themes from `configs/themes.yaml`.
-3. Ask the user to choose one theme unless the request explicitly says to auto-pick.
-4. Write or update:
-   - `brief.json`
-   - `theme-options.md`
-   - `research_notes.md`
-5. After theme selection, continue with:
-   - `marp-outline`
-   - `marp-content`
+### Stage 1. Parse the brief
 
-## Search policy
+- Extract or infer:
+  - `topic`
+  - `audience`
+  - `tone`
+  - `constraints`
+  - `keywords`
+- Write or update `brief.json`.
+- Keep the brief concise and structured.
 
-Do not search by default for every request.
+### Stage 2. Recommend themes
 
-Use Codex built-in web search only when:
+- Score themes from `configs/themes.yaml` against the topic, audience, and tone.
+- Recommend exactly 3 themes.
+- Give each theme a one-line rationale.
+- Write or update `theme-options.md`.
 
-- the topic contains unfamiliar proper nouns or domain terms
-- the background page needs factual support
-- the value page would benefit from concrete examples or stronger wording
+### Stage 3. Prepare research log
 
-When you search, record:
+- Create or update `research_notes.md` even when no search is needed.
+- Do not search by default.
+- Use Codex built-in web search only when:
+  - the topic contains unfamiliar proper nouns or domain terms
+  - the background page needs factual support
+  - the value page would benefit from concrete examples or stronger wording
+- If you search, record:
+  - query used
+  - useful findings
+  - ignored findings and why they were ignored
 
-- query used
-- useful findings
-- which findings were ignored
+### Stage 4. Resolve theme selection
 
-Save that to `research_notes.md`.
+- If the request explicitly says to auto-pick, or the workflow context is already in auto mode, select the best theme in `brief.json` and continue.
+- Otherwise stop after writing `brief.json`, `theme-options.md`, and `research_notes.md`, then ask the user to choose one theme.
+
+### Stage 5. Hand off downstream
+
+- After a theme is selected, invoke `marp-outline` to write `outline.json`.
+- Then invoke `marp-content` to write `slides.json` and `deck.md`.
 
 ## Output contract
 
-This skill should leave the run directory in a state where the next skill can continue cleanly.
+Leave the run directory in one of these valid states:
 
-- `brief.json` must be structured and concise
-- `theme-options.md` must present 3 candidate themes with one-line rationale each
-- `research_notes.md` must exist even if no search was needed
+- Waiting for theme selection:
+  - `brief.json`
+  - `theme-options.md`
+  - `research_notes.md`
+- Ready for downstream generation:
+  - `selected_theme` is set in `brief.json`
+  - downstream skills can continue without re-parsing the request
 
 ## Guardrails
 
-- Keep the deck fixed at 6 slides
-- Do not start writing full slide content here
+- Treat this skill as workflow orchestration, not slide writing
+- Do not write full slide content here
 - Do not skip theme recommendation
+- Keep the deck fixed at 6 slides through downstream skills
 - Do not invent citations or exact metrics without searching
-
