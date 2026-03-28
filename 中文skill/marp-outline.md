@@ -66,3 +66,11 @@ description: "当演示文稿简报已经存在，并且你需要生成整份文
 ## 交接
 
 在 `outline.json` 完成后，运行 `python scripts/validate_outline.py <outline.json>`。
+
+## 链路追踪
+
+- 在写入 `outline.json` 之前，先写一条 started 事件：
+  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage outline --action generate-outline --status started --summary "Started outline generation."`
+- 在 `outline.json` 写完且校验通过后，写一条 completed 事件：
+  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage outline --action generate-outline --status completed --summary "Wrote outline.json and passed outline validation." --file outline.json --meta skill=marp-outline`
+- 如果生成或校验失败，在停止前用相同的 action 写一条 `--status failed` 事件。

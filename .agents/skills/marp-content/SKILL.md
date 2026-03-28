@@ -75,3 +75,11 @@ After writing the files, run:
 - `python scripts/validate_marp.py <deck.md>`
 
 Only after validation should you export the deck.
+
+## Trace logging
+
+- Before expanding the outline, append a started event:
+  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage content --action generate-deck-content --status started --summary "Started structured slide and deck generation."`
+- After `slides.json` and `deck.md` are written and both validations pass, append a completed event:
+  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage content --action generate-deck-content --status completed --summary "Wrote slides.json and deck.md and passed content validations." --file slides.json --file deck.md --meta skill=marp-content`
+- If generation or validation fails, append the same action with `--status failed` before stopping.

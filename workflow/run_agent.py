@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from common import load_yaml, save_json, save_text, slugify
+from common import load_json, load_yaml, save_json, save_text, slugify
+from render_trace import render_trace
+from trace_utils import append_trace_event, build_event
 
 
 def recommend_themes(request: str, audience: str, tone: str) -> list[dict]:
@@ -33,6 +35,36 @@ def recommend_themes(request: str, audience: str, tone: str) -> list[dict]:
 
     scored.sort(key=lambda item: (item[0], item[1]["name"]), reverse=True)
     return [theme for _, theme in scored[:3]]
+
+
+def theme_map() -> dict[str, dict]:
+    config = load_yaml(ROOT / "configs" / "themes.yaml")
+    return {theme["id"]: theme for theme in config.get("themes", [])}
+
+
+def record_trace(
+    run_dir: Path,
+    *,
+    actor: str,
+    stage: str,
+    action: str,
+    status: str,
+    summary: str,
+    artifacts: list[str] | None = None,
+    meta: dict | None = None,
+) -> None:
+    event = build_event(
+        run_dir,
+        actor=actor,
+        stage=stage,
+        action=action,
+        status=status,
+        summary=summary,
+        artifacts=artifacts,
+        meta=meta,
+    )
+    append_trace_event(run_dir, event)
+    render_trace(run_dir)
 
 
 def format_theme_options(themes: list[dict]) -> str:
@@ -89,6 +121,20 @@ def init_run(args: argparse.Namespace) -> int:
         run_dir / "research_notes.md",
         "# Research Notes\n\n- No research yet.\n- Add search queries and accepted findings here when generation requires them.\n",
     )
+    record_trace(
+        run_dir,
+        actor="workflow",
+        stage="theme-selection",
+        action="prepare-theme-options",
+        status="waiting",
+        summary="Initialized the run directory and prepared theme options. Waiting for explicit user theme selection.",
+        artifacts=["brief.json", "theme-options.md", "research_notes.md"],
+        meta={
+            "audience": args.audience or "Not set",
+            "tone": args.tone,
+            "recommended_themes": ", ".join(theme["id"] for theme in top_themes),
+        },
+    )
 
     print(f"Initialized run: {run_dir}")
     print("Next steps:")
@@ -96,6 +142,44 @@ def init_run(args: argparse.Namespace) -> int:
     print("- Ask the user to choose one theme")
     print("- After the theme is confirmed, use `marp-outline` to write outline.json")
     print("- Then use `marp-content` to write slides.json and deck.md")
+    return 0
+
+
+def select_theme(args: argparse.Namespace) -> int:
+    run_dir = args.run.resolve()
+    brief_path = run_dir / "brief.json"
+    if not brief_path.exists():
+        print(f"Missing brief.json: {brief_path}")
+        return 1
+
+    themes = theme_map()
+    if args.theme not in themes:
+        print(f"Unknown theme id: {args.theme}")
+        print("Available themes:")
+        for theme_id in themes:
+            print(f"- {theme_id}")
+        return 1
+
+    brief = load_json(brief_path)
+    brief["theme_mode"] = "ask"
+    brief["selected_theme"] = args.theme
+    save_json(brief_path, brief)
+
+    chosen_theme = themes[args.theme]
+    record_trace(
+        run_dir,
+        actor="user",
+        stage="theme-selection",
+        action="select-theme",
+        status="completed",
+        summary=f"Selected theme `{args.theme}` and unlocked downstream generation.",
+        artifacts=["brief.json"],
+        meta={
+            "theme_id": args.theme,
+            "theme_name": chosen_theme.get("name", args.theme),
+        },
+    )
+    print(f"Selected theme for {run_dir.name}: {args.theme}")
     return 0
 
 
@@ -111,14 +195,60 @@ def run_check(args: argparse.Namespace) -> int:
     for label, script, target in checks:
         if not target.exists():
             print(f"Skip {label}: missing {target}")
+            record_trace(
+                run_dir,
+                actor="workflow",
+                stage="validation",
+                action=f"validate-{label}",
+                status="skipped",
+                summary=f"Skipped {label} validation because the target file does not exist.",
+                artifacts=[target.name],
+            )
             overall = 1
             continue
+        record_trace(
+            run_dir,
+            actor="workflow",
+            stage="validation",
+            action=f"validate-{label}",
+            status="started",
+            summary=f"Started {label} validation.",
+            artifacts=[target.name],
+        )
         completed = subprocess.run(
             [sys.executable, str(script), str(target)],
             check=False,
         )
         if completed.returncode != 0:
+            record_trace(
+                run_dir,
+                actor="workflow",
+                stage="validation",
+                action=f"validate-{label}",
+                status="failed",
+                summary=f"{label} validation failed with exit code {completed.returncode}.",
+                artifacts=[target.name],
+            )
             overall = completed.returncode
+        else:
+            record_trace(
+                run_dir,
+                actor="workflow",
+                stage="validation",
+                action=f"validate-{label}",
+                status="completed",
+                summary=f"{label} validation passed.",
+                artifacts=[target.name],
+            )
+    record_trace(
+        run_dir,
+        actor="workflow",
+        stage="validation",
+        action="quality-checks",
+        status="completed" if overall == 0 else "failed",
+        summary="Finished running all available validators." if overall == 0 else "Finished validators with one or more failures.",
+        artifacts=["outline.json", "slides.json", "deck.md"],
+    )
     return overall
 
 
@@ -135,8 +265,35 @@ def run_export(args: argparse.Namespace) -> int:
     ]
     if args.editable:
         command.append("--editable")
+    record_trace(
+        run_dir,
+        actor="workflow",
+        stage="export",
+        action="export-pptx",
+        status="started",
+        summary="Started exporting deck.md to PPTX.",
+        artifacts=["deck.md", output_path.name],
+        meta={"editable": str(bool(args.editable)).lower()},
+    )
     completed = subprocess.run(command, check=False)
+    record_trace(
+        run_dir,
+        actor="workflow",
+        stage="export",
+        action="export-pptx",
+        status="completed" if completed.returncode == 0 else "failed",
+        summary="Exported deck.pptx successfully." if completed.returncode == 0 else f"PPTX export failed with exit code {completed.returncode}.",
+        artifacts=["deck.md", output_path.name],
+        meta={"editable": str(bool(args.editable)).lower()},
+    )
     return completed.returncode
+
+
+def run_render_trace(args: argparse.Namespace) -> int:
+    run_dir = args.run.resolve()
+    output = render_trace(run_dir, args.output)
+    print(f"Rendered trace HTML: {output}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -165,6 +322,11 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser.add_argument("--run", type=Path, required=True, help="Run directory")
     check_parser.set_defaults(func=run_check)
 
+    select_theme_parser = subparsers.add_parser("select-theme", help="Persist the user-selected theme for a run")
+    select_theme_parser.add_argument("--run", type=Path, required=True, help="Run directory")
+    select_theme_parser.add_argument("--theme", required=True, help="Theme id from configs/themes.yaml")
+    select_theme_parser.set_defaults(func=select_theme)
+
     export_parser = subparsers.add_parser("export", help="Export deck.md to deck.pptx")
     export_parser.add_argument("--run", type=Path, required=True, help="Run directory")
     export_parser.add_argument("--output", type=Path, default=None, help="Optional PPTX path")
@@ -174,6 +336,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Request experimental editable PPTX export.",
     )
     export_parser.set_defaults(func=run_export)
+
+    render_trace_parser = subparsers.add_parser("render-trace", help="Render trace.html for a run")
+    render_trace_parser.add_argument("--run", type=Path, required=True, help="Run directory")
+    render_trace_parser.add_argument("--output", type=Path, default=None, help="Optional HTML output path")
+    render_trace_parser.set_defaults(func=run_render_trace)
 
     return parser
 

@@ -10,6 +10,7 @@
 - 先给用户 3 个主题样式候选，并等待用户选择后再继续
 - 在需要事实支撑时，允许 skill 直接使用 Codex 内置搜索
 - 把规则校验和导出收敛到脚本，避免把一切都塞进 prompt
+- 用 `trace.jsonl` 和 `trace.html` 记录并展示一次 run 的上下游链路
 
 ## 架构
 
@@ -28,8 +29,10 @@
   - `validate_slides.py`
   - `validate_marp.py`
   - `export_marp.py`
+  - `trace_event.py`
+  - `render_trace.py`
 - `workflow`
-  - `run_agent.py` 负责初始化 run 目录、生成主题候选、串联校验与导出
+  - `run_agent.py` 负责初始化 run 目录、记录主题选择、串联校验、导出和链路渲染
 
 ## 目录
 
@@ -71,10 +74,26 @@ python workflow/run_agent.py init ^
 - `runs/<slug>/brief.json`
 - `runs/<slug>/theme-options.md`
 - `runs/<slug>/research_notes.md`
+- `runs/<slug>/trace.jsonl`
+- `runs/<slug>/trace.html`
 
 初始化后不会自动选择主题，必须先由用户确认一个主题，再继续生成 `outline.json`、`slides.json` 和 `deck.md`。
 
-### 3. 在 Codex 中使用 repo-local skills
+### 3. 记录用户主题选择
+
+```bash
+python workflow/run_agent.py select-theme ^
+  --run runs/ai-coding-agent ^
+  --theme executive-blueprint
+```
+
+这一步会：
+
+- 把 `selected_theme` 写回 `brief.json`
+- 追加一条主题选择事件到 `trace.jsonl`
+- 自动刷新 `trace.html`
+
+### 4. 在 Codex 中使用 repo-local skills
 
 推荐顺序：
 
@@ -88,13 +107,18 @@ python workflow/run_agent.py init ^
 - `configs/themes.yaml`
 - `configs/generation_rules.yaml`
 
-### 4. 运行校验
+其中：
+
+- `marp-outline` 和 `marp-content` 在关键阶段应通过 `python scripts/trace_event.py ...` 追加事件
+- 每次追加事件后都会自动刷新 `trace.html`
+
+### 5. 运行校验
 
 ```bash
 python workflow/run_agent.py check --run runs/ai-coding-agent
 ```
 
-### 5. 导出 PPTX
+### 6. 导出 PPTX
 
 ```bash
 python workflow/run_agent.py export --run runs/ai-coding-agent
@@ -103,6 +127,14 @@ python workflow/run_agent.py export --run runs/ai-coding-agent
 导出产物默认写入：
 
 - `runs/<slug>/deck.pptx`
+
+### 7. 手动重建链路页面
+
+```bash
+python workflow/run_agent.py render-trace --run runs/ai-coding-agent
+```
+
+默认情况下，`trace.html` 会在每次 trace 事件写入后自动刷新；这个命令用于模板调整后的重建。
 
 ## 示例结果
 
@@ -123,9 +155,11 @@ python workflow/run_agent.py export --run examples/ai-coding-agent
 - 生成阶段交给 skill，能体现 Codex 的 prompt / skill / workflow 能力
 - 页数、页型、字数、Marp 语法这类确定性规则交给脚本，更稳定也更容易解释
 - 搜索不单独做工具包装，而是作为 Codex 的内置能力嵌入 `outline` 和 `content` 两个 skill
+- 链路追踪采用结构化日志 + HTML 渲染，便于演示状态流转和质量门
 
 ## 当前边界
 
-- `run_agent.py` 不会直接替代 Codex 生成内容，它负责初始化、校验和导出
+- `run_agent.py` 不会直接替代 Codex 生成内容，它负责初始化、主题选择、校验、导出和链路渲染
+- skill 阶段的链路追踪依赖技能正文中的 `trace_event.py` 调用约定
 - 如果本机没有可用浏览器，Marp CLI 的 `pptx` 导出可能失败，脚本会给出明确提示
 - 仓库内示例默认不强依赖实时联网搜索

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #dbe4ee;
+      --accent: #0ea5e9;
+      --accent-soft: #e0f2fe;
+      --ok: #166534;
+      --ok-soft: #dcfce7;
+      --warn: #92400e;
+      --warn-soft: #fef3c7;
+      --bad: #991b1b;
+      --bad-soft: #fee2e2;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: "Aptos", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 22%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      color: var(--ink);
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #13273d 58%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+    .hero .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+      color: #bae6fd;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 36px;
+    }
+    .hero p {
+      margin: 10px 0 0;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    .section {
+      margin-top: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .section-header span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .summary-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+    .summary-label {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .summary-value {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+    .event-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: #ffffff;
+    }
+    .event-card.status-completed {
+      border-left: 6px solid var(--ok);
+      background: linear-gradient(180deg, #ffffff 0%, var(--ok-soft) 160%);
+    }
+    .event-card.status-failed {
+      border-left: 6px solid var(--bad);
+      background: linear-gradient(180deg, #ffffff 0%, var(--bad-soft) 160%);
+    }
+    .event-card.status-waiting,
+    .event-card.status-started,
+    .event-card.status-skipped,
+    .event-card.status-info {
+      border-left: 6px solid var(--accent);
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 160%);
+    }
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+    }
+    .event-stage {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .event-header h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .event-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge.actor {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .badge.status {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .event-time {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .event-summary {
+      margin: 14px 0 0;
+      line-height: 1.65;
+    }
+    .event-meta {
+      margin-top: 14px;
+    }
+    .event-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .event-meta ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.7;
+    }
+    .artifact-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .artifact-table th,
+    .artifact-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .artifact-table th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .artifact-status.present {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .artifact-status.missing {
+      color: var(--bad);
+      font-weight: 700;
+    }
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+    a {
+      color: #0369a1;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 800px) {
+      .hero h1 {
+        font-size: 28px;
+      }
+      .event-header,
+      .section-header {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Workflow Trace</div>
+      <h1>__RUN_NAME__</h1>
+      <p>Run directory: __RUN_PATH__</p>
+      <p>Generated at: __GENERATED_AT__</p>
+      <p>Source of truth: __TRACE_FILE_NAME__</p>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Run Summary</h2>
+        <span>Current snapshot from the run directory</span>
+      </div>
+      <div class="summary-grid">
+        __SUMMARY_CARDS__
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Timeline</h2>
+        <span>Appended events in execution order</span>
+      </div>
+      <div class="timeline">
+        __TIMELINE_ITEMS__
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Artifacts</h2>
+        <span>Expected files from the run contract</span>
+      </div>
+      <table class="artifact-table">
+        <thead>
+          <tr>
+            <th>Artifact</th>
+            <th>Status</th>
+            <th>Size</th>
+            <th>Last Modified</th>
+          </tr>
+        </thead>
+        <tbody>
+          __ARTIFACT_ROWS__
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -61,12 +61,19 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 - 在写完 `brief.json`、`theme-options.md` 和 `research_notes.md` 后，始终先停止
 - 必须先让用户选择一个主题，再继续后续阶段
 - 即使某个主题看起来最匹配，也不要自动代用户选择
+- 通过 `python workflow/run_agent.py select-theme --run <run-dir> --theme <theme-id>` 持久化用户选择，这样既会写回 `brief.json`，也会写入链路追踪记录
 
 ### 阶段 5：向下游交接
 
 - 用户选择主题后，先把选中的主题写回 `brief.json`
 - 然后调用 `marp-outline` 生成 `outline.json`
 - 然后调用 `marp-content` 生成 `slides.json` 和 `deck.md`
+
+## 链路追踪
+
+- 把 `trace.jsonl` 视为链路历史的事实来源，把 `trace.html` 视为渲染结果。
+- 如果这个技能在 `workflow/run_agent.py init` 之外更新了 `brief.json`、`theme-options.md` 或 `research_notes.md`，就通过 `python scripts/trace_event.py ...` 补写对应事件。
+- 对主题选择这类用户动作，优先使用确定性脚本，而不是只在文本里说明。
 
 ## 输出约定
 

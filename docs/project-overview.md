@@ -71,6 +71,16 @@
 
 这个目录不参与主流程执行，但直接服务于交付和讲解。
 
+### `assets/`
+
+用于放置不会被模型直接当作正文读取、但会被脚本消费的模板资源。
+
+当前文件：
+
+- `trace-template.html`
+  - 链路追踪页面的静态模板
+  - `render_trace.py` 会把 `trace.jsonl` 渲染进这个模板，生成每次 run 的 `trace.html`
+
 ### `examples/`
 
 用于放置可直接展示的样例结果。
@@ -89,6 +99,8 @@
 - `slides.json`
 - `deck.md`
 - `deck.pptx`
+- `trace.jsonl`
+- `trace.html`
 
 这个目录的作用是：
 
@@ -111,6 +123,8 @@
 - `slides.json`
 - `deck.md`
 - `deck.pptx`
+- `trace.jsonl`
+- `trace.html`
 
 它的作用是把每次任务的中间状态和最终结果隔离保存，便于追踪和重跑。
 
@@ -124,6 +138,8 @@
 
 - `common.py`
   - 公共读写和配置加载函数
+- `trace_utils.py`
+  - 链路事件的公共读写能力
 - `validate_outline.py`
   - 校验大纲页数、顺序、标题和布局字段
 - `validate_slides.py`
@@ -132,6 +148,10 @@
   - 校验 `deck.md` 的 Marp frontmatter 和基础语法
 - `export_marp.py`
   - 调用 Marp CLI 导出 `pptx`
+- `trace_event.py`
+  - 追加单条链路事件并刷新 `trace.html`
+- `render_trace.py`
+  - 根据 `trace.jsonl` 生成链路追踪页面
 
 这个目录体现的是“规则校验更适合 tool + script，而不是全部做成 skill”。
 
@@ -143,8 +163,9 @@
 
 - `run_agent.py`
   - 初始化 run 目录
+  - 记录用户主题选择
   - 生成主题候选文件
-  - 串联校验和导出
+  - 串联校验、导出和链路渲染
 
 它不直接替代 skill 写内容，而是承担流程骨架的角色。
 
@@ -173,8 +194,8 @@ Git 忽略规则。
 1. `workflow/` 初始化一次任务
 2. `.agents/skills/` 负责生成主题、大纲、页面内容
 3. `configs/` 约束生成规则和风格
-4. `scripts/` 校验输出并导出 `pptx`
-5. `runs/` 或 `examples/` 存放最终结果
+4. `scripts/` 校验输出、记录链路并导出 `pptx`
+5. `runs/` 或 `examples/` 存放最终结果和链路页面
 6. `docs/` 负责解释项目是怎么设计和演示的
 
 ## 推荐阅读顺序
@@ -191,4 +212,3 @@ Git 忽略规则。
 8. `scripts/validate_outline.py`
 9. `scripts/validate_slides.py`
 10. `examples/ai-coding-agent/`
-

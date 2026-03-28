@@ -61,12 +61,19 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 - Always stop after writing `brief.json`, `theme-options.md`, and `research_notes.md`.
 - Ask the user to choose one theme before continuing.
 - Do not auto-pick a theme, even if one option looks like the best match.
+- Persist the selection through `python workflow/run_agent.py select-theme --run <run-dir> --theme <theme-id>` so the choice is written into `brief.json` and recorded in the trace.
 
 ### Stage 5. Hand off downstream
 
 - After the user selects a theme, write the chosen theme into `brief.json`.
 - Then invoke `marp-outline` to write `outline.json`.
 - Then invoke `marp-content` to write `slides.json` and `deck.md`.
+
+## Trace logging
+
+- Treat `trace.jsonl` as the source of truth for workflow history and `trace.html` as its rendered view.
+- If this skill updates `brief.json`, `theme-options.md`, or `research_notes.md` outside `workflow/run_agent.py init`, append a matching event through `python scripts/trace_event.py ...`.
+- Prefer deterministic commands for user-facing transitions, especially theme selection.
 
 ## Output contract
 

@@ -75,3 +75,11 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 - `python scripts/validate_marp.py <deck.md>`
 
 只有在校验通过后，才应导出演示文稿。
+
+## 链路追踪
+
+- 在开始扩写内容前，先写一条 started 事件：
+  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage content --action generate-deck-content --status started --summary "Started structured slide and deck generation."`
+- 在 `slides.json` 和 `deck.md` 写完且两个校验都通过后，写一条 completed 事件：
+  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage content --action generate-deck-content --status completed --summary "Wrote slides.json and deck.md and passed content validations." --file slides.json --file deck.md --meta skill=marp-content`
+- 如果生成或校验失败，在停止前用相同的 action 写一条 `--status failed` 事件。
