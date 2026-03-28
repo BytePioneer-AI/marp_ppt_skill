@@ -58,12 +58,14 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 
 ### Stage 4. Resolve theme selection
 
-- If the request explicitly says to auto-pick, or the workflow context is already in auto mode, select the best theme in `brief.json` and continue.
-- Otherwise stop after writing `brief.json`, `theme-options.md`, and `research_notes.md`, then ask the user to choose one theme.
+- Always stop after writing `brief.json`, `theme-options.md`, and `research_notes.md`.
+- Ask the user to choose one theme before continuing.
+- Do not auto-pick a theme, even if one option looks like the best match.
 
 ### Stage 5. Hand off downstream
 
-- After a theme is selected, invoke `marp-outline` to write `outline.json`.
+- After the user selects a theme, write the chosen theme into `brief.json`.
+- Then invoke `marp-outline` to write `outline.json`.
 - Then invoke `marp-content` to write `slides.json` and `deck.md`.
 
 ## Output contract
@@ -75,6 +77,7 @@ Leave the run directory in one of these valid states:
   - `theme-options.md`
   - `research_notes.md`
 - Ready for downstream generation:
+  - the user has explicitly chosen a theme
   - `selected_theme` is set in `brief.json`
   - downstream skills can continue without re-parsing the request
 
@@ -83,5 +86,6 @@ Leave the run directory in one of these valid states:
 - Treat this skill as workflow orchestration, not slide writing
 - Do not write full slide content here
 - Do not skip theme recommendation
+- Do not auto-select a theme
 - Keep the deck fixed at 6 slides through downstream skills
 - Do not invent citations or exact metrics without searching

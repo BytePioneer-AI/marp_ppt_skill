@@ -3,7 +3,7 @@
   "topic": "企业知识库问答系统",
   "audience": "客户",
   "tone": "商务",
-  "theme_mode": "auto",
+  "theme_mode": "ask",
   "selected_theme": "trust-teal",
   "search_mode": "on-demand",
   "constraints": [
@@ -18,4 +18,3 @@
     "答案准确率"
   ]
 }
-

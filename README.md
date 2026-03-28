@@ -7,7 +7,7 @@
 ## 设计目标
 
 - 固定输出 6 页 Marp PPT
-- 先给用户 3 个主题样式候选
+- 先给用户 3 个主题样式候选，并等待用户选择后再继续
 - 在需要事实支撑时，允许 skill 直接使用 Codex 内置搜索
 - 把规则校验和导出收敛到脚本，避免把一切都塞进 prompt
 
@@ -15,7 +15,7 @@
 
 - `main skill`
   - 解析用户需求
-  - 推荐 3 个主题样式
+  - 推荐 3 个主题样式并等待用户选择
   - 组织后续阶段的输出路径
 - `outline skill`
   - 严格按固定 6 页生成大纲
@@ -71,6 +71,8 @@ python workflow/run_agent.py init ^
 - `runs/<slug>/brief.json`
 - `runs/<slug>/theme-options.md`
 - `runs/<slug>/research_notes.md`
+
+初始化后不会自动选择主题，必须先由用户确认一个主题，再继续生成 `outline.json`、`slides.json` 和 `deck.md`。
 
 ### 3. 在 Codex 中使用 repo-local skills
 

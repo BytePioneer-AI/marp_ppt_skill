@@ -3,7 +3,7 @@
   "topic": "AI Coding Agent 在研发团队中的落地价值",
   "audience": "技术管理者",
   "tone": "专业简洁",
-  "theme_mode": "auto",
+  "theme_mode": "ask",
   "selected_theme": "executive-blueprint",
   "search_mode": "on-demand",
   "constraints": [
@@ -18,4 +18,3 @@
     "交付质量"
   ]
 }
-

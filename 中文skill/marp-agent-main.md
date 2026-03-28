@@ -58,12 +58,14 @@ description: "当用户希望根据简短需求生成演示文稿时使用此技
 
 ### 阶段 4：确定主题
 
-- 如果请求明确要求自动选择，或者当前工作流上下文已经是自动模式，就在 `brief.json` 中写入最佳主题并继续
-- 否则，在写完 `brief.json`、`theme-options.md` 和 `research_notes.md` 后停止，并让用户选择一个主题
+- 在写完 `brief.json`、`theme-options.md` 和 `research_notes.md` 后，始终先停止
+- 必须先让用户选择一个主题，再继续后续阶段
+- 即使某个主题看起来最匹配，也不要自动代用户选择
 
 ### 阶段 5：向下游交接
 
-- 主题确定后，调用 `marp-outline` 生成 `outline.json`
+- 用户选择主题后，先把选中的主题写回 `brief.json`
+- 然后调用 `marp-outline` 生成 `outline.json`
 - 然后调用 `marp-content` 生成 `slides.json` 和 `deck.md`
 
 ## 输出约定
@@ -75,6 +77,7 @@ description: "当用户希望根据简短需求生成演示文稿时使用此技
   - `theme-options.md`
   - `research_notes.md`
 - 可继续向下游生成：
+  - 用户已经明确选择主题
   - `brief.json` 中已经设置 `selected_theme`
   - 下游技能无需重新解析请求即可继续执行
 
@@ -83,5 +86,6 @@ description: "当用户希望根据简短需求生成演示文稿时使用此技
 - 把这个技能视为工作流编排器，而不是页面内容生成器
 - 不要在这里编写完整的页面内容
 - 不要跳过主题推荐
+- 不要自动选择主题
 - 通过下游技能保持演示文稿固定为 6 页
 - 未经搜索，不要编造引用或精确指标

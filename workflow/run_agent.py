@@ -68,15 +68,13 @@ def init_run(args: argparse.Namespace) -> int:
 
     run_dir.mkdir(parents=True, exist_ok=True)
     top_themes = recommend_themes(args.request, args.audience, args.tone)
-    selected_theme = top_themes[0]["id"] if args.theme_mode == "auto" else None
-
     brief = {
         "request": args.request,
         "topic": args.request,
         "audience": args.audience,
         "tone": args.tone,
-        "theme_mode": args.theme_mode,
-        "selected_theme": selected_theme,
+        "theme_mode": "ask",
+        "selected_theme": None,
         "search_mode": args.search_mode,
         "constraints": [
             "固定 6 页",
@@ -95,9 +93,9 @@ def init_run(args: argparse.Namespace) -> int:
     print(f"Initialized run: {run_dir}")
     print("Next steps:")
     print(f"- Review {run_dir / 'theme-options.md'}")
-    print("- Use repo-local skill `marp-agent-main` to confirm theme")
-    print("- Use `marp-outline` to write outline.json")
-    print("- Use `marp-content` to write slides.json and deck.md")
+    print("- Ask the user to choose one theme")
+    print("- After the theme is confirmed, use `marp-outline` to write outline.json")
+    print("- Then use `marp-content` to write slides.json and deck.md")
     return 0
 
 
@@ -151,12 +149,6 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument("--tone", default="专业简洁", help="Desired tone")
     init_parser.add_argument("--slug", default="", help="Run directory name")
     init_parser.add_argument(
-        "--theme-mode",
-        choices=["ask", "auto"],
-        default="ask",
-        help="Whether the theme must be confirmed by the user.",
-    )
-    init_parser.add_argument(
         "--search-mode",
         choices=["on-demand", "none"],
         default="on-demand",
@@ -194,4 +186,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
