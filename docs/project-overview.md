@@ -150,6 +150,7 @@
   - 调用 Marp CLI 导出 `pptx`
 - `trace_event.py`
   - 追加单条链路事件并刷新 `trace.html`
+  - 作为低层链路事件原语存在
 - `render_trace.py`
   - 根据 `trace.jsonl` 生成链路追踪页面
 
@@ -164,6 +165,7 @@
 - `run_agent.py`
   - 初始化 run 目录
   - 记录用户主题选择
+  - 提供统一的 `mark` 入口记录标准链路事件
   - 生成主题候选文件
   - 串联校验、导出和链路渲染
 

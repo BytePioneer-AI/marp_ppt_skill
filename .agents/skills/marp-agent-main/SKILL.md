@@ -72,7 +72,8 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 ## Trace logging
 
 - Treat `trace.jsonl` as the source of truth for workflow history and `trace.html` as its rendered view.
-- If this skill updates `brief.json`, `theme-options.md`, or `research_notes.md` outside `workflow/run_agent.py init`, append a matching event through `python scripts/trace_event.py ...`.
+- Prefer `python workflow/run_agent.py mark --run <run-dir> --event <event-id>` for standard trace events.
+- Reserve `python scripts/trace_event.py ...` for low-level debugging or non-standard events that are not covered by the predefined event list.
 - Prefer deterministic commands for user-facing transitions, especially theme selection.
 
 ## Output contract

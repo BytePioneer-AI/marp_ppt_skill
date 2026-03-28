@@ -72,7 +72,8 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 ## 链路追踪
 
 - 把 `trace.jsonl` 视为链路历史的事实来源，把 `trace.html` 视为渲染结果。
-- 如果这个技能在 `workflow/run_agent.py init` 之外更新了 `brief.json`、`theme-options.md` 或 `research_notes.md`，就通过 `python scripts/trace_event.py ...` 补写对应事件。
+- 标准链路事件优先通过 `python workflow/run_agent.py mark --run <run-dir> --event <event-id>` 记录。
+- 只有在预定义事件不够用、需要底层调试或临时扩展时，才直接使用 `python scripts/trace_event.py ...`。
 - 对主题选择这类用户动作，优先使用确定性脚本，而不是只在文本里说明。
 
 ## 输出约定

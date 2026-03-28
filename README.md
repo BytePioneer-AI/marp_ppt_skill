@@ -29,10 +29,10 @@
   - `validate_slides.py`
   - `validate_marp.py`
   - `export_marp.py`
-  - `trace_event.py`
+  - `trace_event.py`（低层链路事件原语）
   - `render_trace.py`
 - `workflow`
-  - `run_agent.py` 负责初始化 run 目录、记录主题选择、串联校验、导出和链路渲染
+  - `run_agent.py` 负责初始化 run 目录、记录主题选择、统一 trace 打点、串联校验、导出和链路渲染
 
 ## 目录
 
@@ -109,7 +109,7 @@ python workflow/run_agent.py select-theme ^
 
 其中：
 
-- `marp-outline` 和 `marp-content` 在关键阶段应通过 `python scripts/trace_event.py ...` 追加事件
+- `marp-outline` 和 `marp-content` 在关键阶段应通过 `python workflow/run_agent.py mark --event ...` 追加标准事件
 - 每次追加事件后都会自动刷新 `trace.html`
 
 ### 5. 运行校验
@@ -160,6 +160,7 @@ python workflow/run_agent.py export --run examples/ai-coding-agent
 ## 当前边界
 
 - `run_agent.py` 不会直接替代 Codex 生成内容，它负责初始化、主题选择、校验、导出和链路渲染
-- skill 阶段的链路追踪依赖技能正文中的 `trace_event.py` 调用约定
+- skill 阶段的标准链路追踪依赖技能正文中的 `run_agent.py mark` 调用约定
+- `trace_event.py` 保留为低层调试和非标准事件补写工具
 - 如果本机没有可用浏览器，Marp CLI 的 `pptx` 导出可能失败，脚本会给出明确提示
 - 仓库内示例默认不强依赖实时联网搜索

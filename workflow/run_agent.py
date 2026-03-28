@@ -12,7 +12,75 @@ if str(ROOT / "scripts") not in sys.path:
 
 from common import load_json, load_yaml, save_json, save_text, slugify
 from render_trace import render_trace
-from trace_utils import append_trace_event, build_event
+from trace_utils import append_trace_event, build_event, parse_meta_items
+
+
+TRACE_EVENT_REGISTRY: dict[str, dict] = {
+    "theme-options-ready": {
+        "actor": "workflow",
+        "stage": "theme-selection",
+        "action": "prepare-theme-options",
+        "status": "waiting",
+        "summary": "Initialized the run directory and prepared theme options. Waiting for explicit user theme selection.",
+        "artifacts": ["brief.json", "theme-options.md", "research_notes.md"],
+    },
+    "theme-selected": {
+        "actor": "user",
+        "stage": "theme-selection",
+        "action": "select-theme",
+        "status": "completed",
+        "summary": "Selected a theme and unlocked downstream generation.",
+        "artifacts": ["brief.json"],
+    },
+    "outline-started": {
+        "actor": "skill",
+        "stage": "outline",
+        "action": "generate-outline",
+        "status": "started",
+        "summary": "Started outline generation.",
+        "artifacts": [],
+    },
+    "outline-completed": {
+        "actor": "skill",
+        "stage": "outline",
+        "action": "generate-outline",
+        "status": "completed",
+        "summary": "Wrote outline.json and passed outline validation.",
+        "artifacts": ["outline.json"],
+    },
+    "outline-failed": {
+        "actor": "skill",
+        "stage": "outline",
+        "action": "generate-outline",
+        "status": "failed",
+        "summary": "Outline generation or validation failed.",
+        "artifacts": ["outline.json"],
+    },
+    "content-started": {
+        "actor": "skill",
+        "stage": "content",
+        "action": "generate-deck-content",
+        "status": "started",
+        "summary": "Started structured slide and deck generation.",
+        "artifacts": [],
+    },
+    "content-completed": {
+        "actor": "skill",
+        "stage": "content",
+        "action": "generate-deck-content",
+        "status": "completed",
+        "summary": "Wrote slides.json and deck.md and passed content validations.",
+        "artifacts": ["slides.json", "deck.md"],
+    },
+    "content-failed": {
+        "actor": "skill",
+        "stage": "content",
+        "action": "generate-deck-content",
+        "status": "failed",
+        "summary": "Structured slide generation, deck assembly, or validation failed.",
+        "artifacts": ["slides.json", "deck.md"],
+    },
+}
 
 
 def recommend_themes(request: str, audience: str, tone: str) -> list[dict]:
@@ -65,6 +133,31 @@ def record_trace(
     )
     append_trace_event(run_dir, event)
     render_trace(run_dir)
+
+
+def record_named_trace(
+    run_dir: Path,
+    event_id: str,
+    *,
+    summary: str | None = None,
+    artifacts: list[str] | None = None,
+    meta: dict | None = None,
+) -> None:
+    definition = TRACE_EVENT_REGISTRY[event_id]
+    merged_artifacts = list(definition.get("artifacts", []))
+    for artifact in artifacts or []:
+        if artifact not in merged_artifacts:
+            merged_artifacts.append(artifact)
+    record_trace(
+        run_dir,
+        actor=str(definition["actor"]),
+        stage=str(definition["stage"]),
+        action=str(definition["action"]),
+        status=str(definition["status"]),
+        summary=summary or str(definition["summary"]),
+        artifacts=merged_artifacts,
+        meta=meta or {},
+    )
 
 
 def format_theme_options(themes: list[dict]) -> str:
@@ -121,14 +214,9 @@ def init_run(args: argparse.Namespace) -> int:
         run_dir / "research_notes.md",
         "# Research Notes\n\n- No research yet.\n- Add search queries and accepted findings here when generation requires them.\n",
     )
-    record_trace(
+    record_named_trace(
         run_dir,
-        actor="workflow",
-        stage="theme-selection",
-        action="prepare-theme-options",
-        status="waiting",
-        summary="Initialized the run directory and prepared theme options. Waiting for explicit user theme selection.",
-        artifacts=["brief.json", "theme-options.md", "research_notes.md"],
+        "theme-options-ready",
         meta={
             "audience": args.audience or "Not set",
             "tone": args.tone,
@@ -166,20 +254,30 @@ def select_theme(args: argparse.Namespace) -> int:
     save_json(brief_path, brief)
 
     chosen_theme = themes[args.theme]
-    record_trace(
+    record_named_trace(
         run_dir,
-        actor="user",
-        stage="theme-selection",
-        action="select-theme",
-        status="completed",
+        "theme-selected",
         summary=f"Selected theme `{args.theme}` and unlocked downstream generation.",
-        artifacts=["brief.json"],
         meta={
             "theme_id": args.theme,
             "theme_name": chosen_theme.get("name", args.theme),
         },
     )
     print(f"Selected theme for {run_dir.name}: {args.theme}")
+    return 0
+
+
+def mark_trace(args: argparse.Namespace) -> int:
+    run_dir = args.run.resolve()
+    meta = parse_meta_items(args.meta)
+    record_named_trace(
+        run_dir,
+        args.event,
+        summary=args.summary or None,
+        artifacts=args.files,
+        meta=meta,
+    )
+    print(f"Recorded trace event for {run_dir.name}: {args.event}")
     return 0
 
 
@@ -326,6 +424,30 @@ def build_parser() -> argparse.ArgumentParser:
     select_theme_parser.add_argument("--run", type=Path, required=True, help="Run directory")
     select_theme_parser.add_argument("--theme", required=True, help="Theme id from configs/themes.yaml")
     select_theme_parser.set_defaults(func=select_theme)
+
+    mark_parser = subparsers.add_parser("mark", help="Record a predefined trace event for a run")
+    mark_parser.add_argument("--run", type=Path, required=True, help="Run directory")
+    mark_parser.add_argument(
+        "--event",
+        required=True,
+        choices=sorted(TRACE_EVENT_REGISTRY),
+        help="Predefined event id",
+    )
+    mark_parser.add_argument("--summary", default="", help="Optional summary override")
+    mark_parser.add_argument(
+        "--file",
+        action="append",
+        default=[],
+        dest="files",
+        help="Artifact path relative to the run directory. Repeat for multiple files.",
+    )
+    mark_parser.add_argument(
+        "--meta",
+        action="append",
+        default=[],
+        help="Metadata in key=value form. Repeat for multiple items.",
+    )
+    mark_parser.set_defaults(func=mark_trace)
 
     export_parser = subparsers.add_parser("export", help="Export deck.md to deck.pptx")
     export_parser.add_argument("--run", type=Path, required=True, help="Run directory")

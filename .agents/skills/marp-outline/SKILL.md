@@ -70,7 +70,8 @@ After `outline.json` is complete, run `python scripts/validate_outline.py <outli
 ## Trace logging
 
 - Before writing `outline.json`, append a started event:
-  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage outline --action generate-outline --status started --summary "Started outline generation."`
+  - `python workflow/run_agent.py mark --run <run-dir> --event outline-started`
 - After `outline.json` is written and validation passes, append a completed event:
-  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage outline --action generate-outline --status completed --summary "Wrote outline.json and passed outline validation." --file outline.json --meta skill=marp-outline`
+  - `python workflow/run_agent.py mark --run <run-dir> --event outline-completed`
 - If generation or validation fails, append the same action with `--status failed` before stopping.
+  - `python workflow/run_agent.py mark --run <run-dir> --event outline-failed`

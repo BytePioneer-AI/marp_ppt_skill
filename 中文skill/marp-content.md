@@ -79,7 +79,8 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 ## 链路追踪
 
 - 在开始扩写内容前，先写一条 started 事件：
-  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage content --action generate-deck-content --status started --summary "Started structured slide and deck generation."`
+  - `python workflow/run_agent.py mark --run <run-dir> --event content-started`
 - 在 `slides.json` 和 `deck.md` 写完且两个校验都通过后，写一条 completed 事件：
-  - `python scripts/trace_event.py --run <run-dir> --actor skill --stage content --action generate-deck-content --status completed --summary "Wrote slides.json and deck.md and passed content validations." --file slides.json --file deck.md --meta skill=marp-content`
+  - `python workflow/run_agent.py mark --run <run-dir> --event content-completed`
 - 如果生成或校验失败，在停止前用相同的 action 写一条 `--status failed` 事件。
+  - `python workflow/run_agent.py mark --run <run-dir> --event content-failed`
