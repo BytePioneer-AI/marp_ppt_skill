@@ -303,7 +303,7 @@ style: |
 
 <!-- _class: cover -->
 <div class="eyebrow">Open-source agent gateway</div>
-# OpenClaw 能力全景
+<h1>OpenClaw 能力全景</h1>
 <p class="lead">一个 self-hosted Gateway，把 WhatsApp、Telegram、Discord、iMessage 等聊天入口接到同一 AI Agent。</p>
 
 <div class="cover-meta">
