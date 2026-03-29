@@ -63,6 +63,23 @@ This skill writes structured slide content, the final deck markdown, and the exp
 - Every slide should imply a visual treatment through layout or HTML structure
 - Author `deck.md` so it is ready for `python workflow/run_agent.py export --run <run-dir>`
 
+## Design system rules
+
+- Read the selected theme as a full visual system: `palette`, `font`, `design_direction`, `signature_motif`, `layout_principles`, and `avoid`.
+- Commit to one clear aesthetic direction across all 6 slides. Do not mix multiple unrelated visual styles in one deck.
+- Use Marp frontmatter `style: |` as the primary style source and create semantic classes such as `.hero`, `.section-grid`, `.timeline`, `.callout`, or `.metric-card`.
+- Make typography intentional. Strong title hierarchy, controlled body density, and consistent spacing matter more than decorative clutter.
+- Give each page type a distinct composition:
+  - cover: a memorable headline, a clear audience cue, and one signature visual motif
+  - background: problem framing through comparison, tension, or clustered pain-point cards
+  - solution: architectural grouping, capability stack, or module map
+  - flow: directional process layout with obvious sequence
+  - value: benefit cards, before-after framing, or outcome grouping
+  - summary: concise checklist plus a strong closing callout
+- Prefer backgrounds, borders, gradients, and grouping devices that survive PPT export.
+- Avoid generic AI aesthetics: default blue-white templates, system-font blandness, equal-weight filler cards, and slides with no focal point.
+- Do not rely on hover states, scroll-triggered motion, or Tailwind utility classes unless the repo explicitly adds a Tailwind build step.
+
 ## Search policy
 
 - If `brief.json` has `search_mode: required`, at least one Codex built-in web search must be completed and recorded before content generation.

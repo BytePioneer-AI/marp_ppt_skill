@@ -11,6 +11,7 @@ Generate the outline only. Do not write the full deck markdown here.
 
 - `brief.json`
 - `research_notes.md`
+- `configs/themes.yaml`
 - `configs/page_rules.yaml`
 - `configs/generation_rules.yaml`
 
@@ -30,6 +31,12 @@ Generate the outline only. Do not write the full deck markdown here.
 3. Write `outline.json` in the required 6-slide order.
 4. Run `python scripts/validate_outline.py <outline.json>`.
 5. Only after validation passes, record completion and hand off to `marp-content`.
+
+## Design alignment
+
+- Use the selected theme in `brief.json` together with `configs/themes.yaml` to shape layout choices and writing notes.
+- Outline `layout` and `notes` should reflect the chosen theme's `design_direction`, `signature_motif`, and `layout_principles`.
+- Keep the six slides visually varied but stylistically consistent. Do not let every slide collapse into the same generic card grid.
 
 ## Search requirement
 
@@ -69,6 +76,7 @@ Write `outline.json` with this shape:
 - Title must be concise
 - Page type order must match the required order
 - Notes should guide writing, not become page text
+- Notes should carry enough visual intent that `marp-content` can preserve the selected theme's character
 - Do not write `slides.json`, `deck.md`, or `deck.pptx` in this skill
 
 ## Output contract
