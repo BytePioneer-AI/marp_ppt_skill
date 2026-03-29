@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>链路追踪 · customer-service-triage-agent-review</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-soft: #f0f9ff;
+      --ok: #10b981;
+      --ok-soft: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-soft: #fffbeb;
+      --bad: #ef4444;
+      --bad-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(14,165,233,0.15) 0%, transparent 70%);
+      transform: translate(30%, -30%);
+      pointer-events: none;
+    }
+
+    .hero .eyebrow {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #bae6fd;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .hero .hero-note {
+      font-size: 15px;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      max-width: 600px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .section-header span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .summary-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .summary-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .event-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s;
+    }
+
+    .event-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .event-card.status-completed { border-left: 4px solid var(--ok); }
+    .event-card.status-failed { border-left: 4px solid var(--bad); }
+    .event-card.status-waiting,
+    .event-card.status-started,
+    .event-card.status-skipped,
+    .event-card.status-info { border-left: 4px solid var(--accent); }
+
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .event-stage {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .event-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .event-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge.actor {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .badge.status {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .event-card.status-completed .badge.status { background: var(--ok-soft); color: var(--ok); }
+    .event-card.status-failed .badge.status { background: var(--bad-soft); color: var(--bad); }
+
+    .event-time {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .event-summary {
+      font-size: 14px;
+      color: var(--ink);
+      margin-top: 16px;
+      background: var(--bg);
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      line-height: 1.6;
+    }
+
+    .event-meta {
+      margin-top: 16px;
+    }
+
+    .event-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .event-meta ul {
+      list-style-type: none;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .event-meta li {
+      margin-bottom: 6px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .event-meta li::before {
+      content: "•";
+      color: var(--line);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    /* Artifacts Table */
+    .artifact-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .artifact-table th {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .artifact-table td {
+      padding: 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .artifact-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .artifact-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .artifact-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .artifact-status.present {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .artifact-status.missing {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .empty {
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    a:hover {
+      color: #0284c7;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      main { padding: 20px 16px; }
+      .hero { padding: 24px; }
+      .hero h1 { font-size: 24px; }
+      .section { padding: 20px; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .event-header { flex-direction: column; gap: 12px; }
+      .artifact-table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">链路追踪</div>
+      <h1>customer-service-triage-agent-review</h1>
+      <div class="hero-note">本页面用于展示本次运行的链路跟踪与关键产物状态</div>
+      <p>运行目录：D:\work\code\ppt\runs\customer-service-triage-agent-review</p>
+      <p>生成时间：2026-03-29T17:40:01+08:00</p>
+      <p>事实来源：trace.jsonl</p>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>运行概览</h2>
+        <span>来自当前 run 目录的快照</span>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="summary-label">运行标识</div><div class="summary-value">customer-service-triage-agent-review</div></div>
+<div class="summary-card"><div class="summary-label">主题</div><div class="summary-value">客服分诊 Agent 设计方案</div></div>
+<div class="summary-card"><div class="summary-label">受众</div><div class="summary-value">内部评审（产品、研发、运营、客服负责人）</div></div>
+<div class="summary-card"><div class="summary-label">已选主题</div><div class="summary-value">graphite-focus</div></div>
+<div class="summary-card"><div class="summary-label">最新状态</div><div class="summary-value">完成</div></div>
+<div class="summary-card"><div class="summary-label">事件数</div><div class="summary-value">17</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>时间线</h2>
+        <span>按写入顺序追加的事件</span>
+      </div>
+      <div class="timeline">
+        <article class="event-card status-waiting"><div class="event-header"><div><div class="event-stage">主题选择</div><h3>准备主题候选</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">等待</span></div></div><div class="event-time">2026-03-29T17:29:48+08:00</div><p class="event-summary">已初始化运行目录并生成主题候选，等待用户明确选择主题。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="brief.json">brief.json</a></li><li><a href="theme-options.md">theme-options.md</a></li><li><a href="research_notes.md">research_notes.md</a></li></ul></div><div class="event-meta"><div class="event-label">元数据</div><ul><li><strong>audience</strong>: 内部评审</li><li><strong>tone</strong>: 专业简洁</li><li><strong>recommended_themes</strong>: graphite-focus, executive-blueprint, trust-teal</li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">主题选择</div><h3>确认主题</h3></div><div class="event-badges"><span class="badge actor">用户</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:33:44+08:00</div><p class="event-summary">已选择主题 `graphite-focus`，可以继续后续生成。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="brief.json">brief.json</a></li></ul></div><div class="event-meta"><div class="event-label">元数据</div><ul><li><strong>theme_id</strong>: graphite-focus</li><li><strong>theme_name</strong>: Graphite Focus</li></ul></div></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">大纲生成</div><h3>生成大纲</h3></div><div class="event-badges"><span class="badge actor">技能</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:35:30+08:00</div><p class="event-summary">开始生成大纲。</p></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">大纲生成</div><h3>生成大纲</h3></div><div class="event-badges"><span class="badge actor">技能</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:36:10+08:00</div><p class="event-summary">已写入 outline.json，且通过大纲校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="outline.json">outline.json</a></li></ul></div></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">内容生成</div><h3>生成页面内容</h3></div><div class="event-badges"><span class="badge actor">技能</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:36:10+08:00</div><p class="event-summary">开始生成结构化页面内容和最终文稿。</p></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">校验</div><h3>validate-research</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">开始 research 校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="research_notes.md">research_notes.md</a></li><li><a href="brief.json">brief.json</a></li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">校验</div><h3>validate-research</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">research 校验通过。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="research_notes.md">research_notes.md</a></li><li><a href="brief.json">brief.json</a></li></ul></div></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">校验</div><h3>校验大纲</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">开始 outline 校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="outline.json">outline.json</a></li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">校验</div><h3>校验大纲</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">outline 校验通过。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="outline.json">outline.json</a></li></ul></div></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">校验</div><h3>校验结构化页面</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">开始 slides 校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="slides.json">slides.json</a></li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">校验</div><h3>校验结构化页面</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">slides 校验通过。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="slides.json">slides.json</a></li></ul></div></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">校验</div><h3>校验 Marp 文稿</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">开始 marp 校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="deck.md">deck.md</a></li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">校验</div><h3>校验 Marp 文稿</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">marp 校验通过。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="deck.md">deck.md</a></li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">校验</div><h3>汇总校验结果</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:39:09+08:00</div><p class="event-summary">已完成所有可用校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="brief.json">brief.json</a></li><li><a href="research_notes.md">research_notes.md</a></li><li><a href="outline.json">outline.json</a></li><li><a href="slides.json">slides.json</a></li><li><a href="deck.md">deck.md</a></li></ul></div></article>
+<article class="event-card status-started"><div class="event-header"><div><div class="event-stage">导出</div><h3>导出 PPTX</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">开始</span></div></div><div class="event-time">2026-03-29T17:39:16+08:00</div><p class="event-summary">开始将 deck.md 导出为 PPTX。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="deck.md">deck.md</a></li><li><a href="deck.pptx">deck.pptx</a></li></ul></div><div class="event-meta"><div class="event-label">元数据</div><ul><li><strong>editable</strong>: false</li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">导出</div><h3>导出 PPTX</h3></div><div class="event-badges"><span class="badge actor">工作流</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:39:49+08:00</div><p class="event-summary">已成功导出 PPTX。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="deck.md">deck.md</a></li><li><a href="deck.pptx">deck.pptx</a></li></ul></div><div class="event-meta"><div class="event-label">元数据</div><ul><li><strong>editable</strong>: false</li></ul></div></article>
+<article class="event-card status-completed"><div class="event-header"><div><div class="event-stage">内容生成</div><h3>生成页面内容</h3></div><div class="event-badges"><span class="badge actor">技能</span><span class="badge status">完成</span></div></div><div class="event-time">2026-03-29T17:40:01+08:00</div><p class="event-summary">已写入 slides.json 和 deck.md，且通过内容校验。</p><div class="event-meta"><div class="event-label">关联产物</div><ul><li><a href="slides.json">slides.json</a></li><li><a href="deck.md">deck.md</a></li></ul></div></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>产物</h2>
+        <span>根据 run 契约期望出现的文件</span>
+      </div>
+      <table class="artifact-table">
+        <thead>
+          <tr>
+            <th>文件</th>
+            <th>状态</th>
+            <th>大小</th>
+            <th>最后修改时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="brief.json">brief.json</a></td><td class="artifact-status present">已生成</td><td>950 B</td><td>2026-03-29T17:33:44+08:00</td></tr>
+<tr><td><a href="theme-options.md">theme-options.md</a></td><td class="artifact-status present">已生成</td><td>2.4 KB</td><td>2026-03-29T17:31:17+08:00</td></tr>
+<tr><td><a href="research_notes.md">research_notes.md</a></td><td class="artifact-status present">已生成</td><td>1.6 KB</td><td>2026-03-29T17:31:17+08:00</td></tr>
+<tr><td><a href="outline.json">outline.json</a></td><td class="artifact-status present">已生成</td><td>2.7 KB</td><td>2026-03-29T17:35:48+08:00</td></tr>
+<tr><td><a href="slides.json">slides.json</a></td><td class="artifact-status present">已生成</td><td>6.3 KB</td><td>2026-03-29T17:39:00+08:00</td></tr>
+<tr><td><a href="deck.md">deck.md</a></td><td class="artifact-status present">已生成</td><td>12.4 KB</td><td>2026-03-29T17:39:00+08:00</td></tr>
+<tr><td><a href="deck.pptx">deck.pptx</a></td><td class="artifact-status present">已生成</td><td>935.3 KB</td><td>2026-03-29T17:39:49+08:00</td></tr>
+<tr><td><a href="trace.jsonl">trace.jsonl</a></td><td class="artifact-status present">已生成</td><td>5.7 KB</td><td>2026-03-29T17:40:01+08:00</td></tr>
+<tr><td><a href="trace.html">trace.html</a></td><td class="artifact-status present">已生成</td><td>21.4 KB</td><td>2026-03-29T17:39:49+08:00</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

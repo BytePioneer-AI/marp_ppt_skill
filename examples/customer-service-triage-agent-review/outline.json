@@ -1,0 +1,56 @@
+{
+  "topic": "客服分诊 Agent 设计方案",
+  "audience": "内部评审（产品、研发、运营、客服负责人）",
+  "tone": "专业简洁，偏评审说明",
+  "selected_theme": "graphite-focus",
+  "slides": [
+    {
+      "index": 1,
+      "type": "cover",
+      "title": "客服分诊 Agent 设计方案",
+      "objective": "建立方案结论、评审对象与聚焦点。",
+      "layout": "cover-hero",
+      "notes": "封面使用高对比深底、窄色条和硬朗结构块，直接给出结论：把分诊前置成 Agent。副标题说明评审重点是主流程闭环、模块边界和兜底机制。"
+    },
+    {
+      "index": 2,
+      "type": "background",
+      "title": "现状痛点与目标",
+      "objective": "说明为什么要做分诊前置，而不是继续让坐席承担首轮判断。",
+      "layout": "problem-grid",
+      "notes": "用三块问题卡呈现入口割裂、派单滞后和升级失焦，再用一条高对比结论框收束设计目标。页面构图保持硬边框和明确主焦点。"
+    },
+    {
+      "index": 3,
+      "type": "solution",
+      "title": "能力模块拆分",
+      "objective": "把 Agent 方案拆成清晰模块，强调识别层与执行层解耦。",
+      "layout": "architecture-map",
+      "notes": "方案页采用四段式架构图，从接入、分诊、执行编排到治理观测逐层展开。每个模块只保留 2 到 3 个关键职责，避免变成长文档。"
+    },
+    {
+      "index": 4,
+      "type": "flow",
+      "title": "核心分诊流程",
+      "objective": "让评审一眼看懂请求如何从进入系统走到自助、路由或人工接管。",
+      "layout": "swimlane",
+      "notes": "流程页突出主路径：接入归一、分诊判断、执行动作、人工接管。右侧单独放置信心不足、高风险和规则冲突等兜底判定，体现 Graphite Focus 的流程感。"
+    },
+    {
+      "index": 5,
+      "type": "value",
+      "title": "价值与实施边界",
+      "objective": "用可感知价值说明方案收益，并同步限制首期范围。",
+      "layout": "value-cards",
+      "notes": "价值页用四张高对比卡分别说明流程、运营、数据和实施边界。语气保持审慎，不写夸张收益数字，只强调可验证的改进方向。"
+    },
+    {
+      "index": 6,
+      "type": "summary",
+      "title": "评审结论与下一步",
+      "objective": "收束结论，给出本轮评审关注点和落地推进顺序。",
+      "layout": "closing-checklist",
+      "notes": "总结页左侧用 checklist 收束结论，右侧用强调框给出 MVP 建议和推进节奏。整体保持克制但明确，像设计评审的 closing slide。"
+    }
+  ]
+}

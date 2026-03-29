@@ -1,0 +1,31 @@
+{
+  "request": "生成一份介绍 OpenClaw 背景与核心能力的 PPT",
+  "topic": "OpenClaw 背景与核心能力概览",
+  "audience": "对 AI Agent、开源助手与个人自动化感兴趣的技术与产品受众",
+  "tone": "专业简洁",
+  "theme_mode": "ask",
+  "selected_theme": "graphite-focus",
+  "search_mode": "required",
+  "constraints": [
+    "固定 6 页",
+    "页型顺序固定",
+    "聚焦背景与能力，不展开安装教程",
+    "避免引用未经官网确认的性能指标或商业数据",
+    "输出 outline.json、slides.json、deck.md",
+    "必须至少执行一次搜索并记录到 research_notes.md"
+  ],
+  "keywords": [
+    "OpenClaw",
+    "self-hosted gateway",
+    "AI agent",
+    "multi-channel",
+    "tools",
+    "skills",
+    "plugins",
+    "nodes",
+    "memory",
+    "routing",
+    "control ui",
+    "open source"
+  ]
+}

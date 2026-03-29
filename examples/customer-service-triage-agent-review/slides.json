@@ -1,0 +1,171 @@
+{
+  "topic": "客服分诊 Agent 设计方案",
+  "selected_theme": "graphite-focus",
+  "slides": [
+    {
+      "index": 1,
+      "type": "cover",
+      "title": "客服分诊 Agent 设计方案",
+      "objective": "建立方案结论、评审对象与聚焦点。",
+      "layout": "cover-hero",
+      "visual_hint": "深石墨色封面，左侧大标题，右侧双卡强调评审重点与覆盖范围。",
+      "blocks": [
+        {
+          "kind": "subtitle",
+          "text": "把识别、补资、优先级判断、路由与人工接管前置到统一 Agent。"
+        },
+        {
+          "kind": "focus",
+          "text": "评审重点：主流程是否闭环，模块边界是否清晰，兜底机制是否可执行。"
+        },
+        {
+          "kind": "scope",
+          "text": "范围：多渠道接入、知识检索、队列路由、SLA 升级、人工回退。"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 2,
+      "type": "background",
+      "title": "现状痛点与目标",
+      "objective": "说明为什么要做分诊前置。",
+      "layout": "problem-grid",
+      "visual_hint": "三张问题卡加底部目标条，卡片左侧使用窄色条强调。",
+      "blocks": [
+        {
+          "kind": "pain",
+          "text": "入口割裂：IM、邮件、工单、语音分散进入，缺少统一请求模型和上下文。"
+        },
+        {
+          "kind": "pain",
+          "text": "派单滞后：优先级、技能组、补充信息常在人工接单后才确认，首响慢且易误派单。"
+        },
+        {
+          "kind": "pain",
+          "text": "升级失焦：高风险投诉、敏感情绪和超 SLA 请求没有稳定升级路径，依赖个人经验。"
+        },
+        {
+          "kind": "target",
+          "text": "目标：在进入人工前，先完成识别、补资、优先级和路由判定。"
+        }
+      ],
+      "references": [
+        "https://support.zendesk.com/hc/en-us/articles/5222280338202-Intelligent-triage-use-cases-and-workflows"
+      ]
+    },
+    {
+      "index": 3,
+      "type": "solution",
+      "title": "能力模块拆分",
+      "objective": "把 Agent 拆成 4 个稳定模块。",
+      "layout": "architecture-map",
+      "visual_hint": "四列结构图，从接入到治理逐层展开，突出边界和职责。",
+      "blocks": [
+        {
+          "kind": "layer",
+          "text": "接入层：统一承接 IM、邮件、工单、语音转写，并拉取用户、订单、会话上下文。"
+        },
+        {
+          "kind": "layer",
+          "text": "分诊引擎：识别意图、语言、情绪、风险等级，生成优先级和待补字段。"
+        },
+        {
+          "kind": "layer",
+          "text": "执行编排：触发知识问答、补资料、多队列路由、外部系统流转或人工接管。"
+        },
+        {
+          "kind": "layer",
+          "text": "治理层：规则配置、提示词策略、SLA、审计日志、效果监控与人工校正闭环。"
+        }
+      ],
+      "references": []
+    },
+    {
+      "index": 4,
+      "type": "flow",
+      "title": "核心分诊流程",
+      "objective": "展示请求从接入到闭环的主路径。",
+      "layout": "swimlane",
+      "visual_hint": "四段流程链加两块兜底判定条，整体呈工业化泳道感。",
+      "blocks": [
+        {
+          "kind": "step",
+          "text": "1 接入归一：消息进入后统一成标准请求，并补齐用户与历史记录。"
+        },
+        {
+          "kind": "step",
+          "text": "2 分诊判断：识别意图、情绪、风险，若关键信息缺失则先追问补全。"
+        },
+        {
+          "kind": "step",
+          "text": "3 执行动作：自助解答、转外部流程、进入目标队列，必要时设置升级策略。"
+        },
+        {
+          "kind": "step",
+          "text": "4 人工接管：把摘要、证据、优先级和建议路由一并交给坐席，保留回退入口。"
+        }
+      ],
+      "references": [
+        "https://support.zendesk.com/hc/en-us/articles/5222280338202-Intelligent-triage-use-cases-and-workflows",
+        "https://docs.aws.amazon.com/connect/latest/adminguide/concepts-queue-based-routing.html"
+      ]
+    },
+    {
+      "index": 5,
+      "type": "value",
+      "title": "价值与实施边界",
+      "objective": "说明收益，同时约束首期范围。",
+      "layout": "value-cards",
+      "visual_hint": "四张价值卡，两深两浅，其中一张明确写实施边界。",
+      "blocks": [
+        {
+          "kind": "value",
+          "text": "流程价值：把补资料和判优先级前置，减少人工首轮来回确认。"
+        },
+        {
+          "kind": "value",
+          "text": "运营价值：队列更贴近技能和 SLA，误派单、漏升级与超时风险更可控。"
+        },
+        {
+          "kind": "value",
+          "text": "数据价值：沉淀分诊标签、补资缺口和回退原因，为流程优化提供依据。"
+        },
+        {
+          "kind": "boundary",
+          "text": "实施边界：首期先覆盖高频意图和明确队列，不把复杂协商类问题强行自动化。"
+        }
+      ],
+      "references": [
+        "https://docs.aws.amazon.com/connect/latest/adminguide/concepts-queue-based-routing.html"
+      ]
+    },
+    {
+      "index": 6,
+      "type": "summary",
+      "title": "评审结论与下一步",
+      "objective": "收束方案并给出推进建议。",
+      "layout": "closing-checklist",
+      "visual_hint": "左侧 checklist，右侧深色 callout 展示 MVP 建议和推进顺序。",
+      "blocks": [
+        {
+          "kind": "summary",
+          "text": "结论：该 Agent 的核心不是回答问题，而是把请求送到最合适的处理路径。"
+        },
+        {
+          "kind": "mvp",
+          "text": "建议首期 MVP：3 类高频意图、2 档优先级、1 条人工升级链路、全量审计日志。"
+        },
+        {
+          "kind": "review",
+          "text": "本轮评审聚焦三点：模块边界是否合理，规则与模型如何协同，兜底是否足够清晰。"
+        },
+        {
+          "kind": "next",
+          "text": "通过后按“离线标注 -> 小流量试运行 -> 队列扩容”三步推进。"
+        }
+      ],
+      "references": []
+    }
+  ]
+}

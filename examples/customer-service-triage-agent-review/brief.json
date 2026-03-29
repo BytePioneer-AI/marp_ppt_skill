@@ -1,0 +1,29 @@
+{
+  "request": "客服分诊 Agent 设计方案",
+  "topic": "客服分诊 Agent 设计方案",
+  "audience": "内部评审（产品、研发、运营、客服负责人）",
+  "tone": "专业简洁，偏评审说明",
+  "theme_mode": "ask",
+  "selected_theme": "graphite-focus",
+  "search_mode": "required",
+  "constraints": [
+    "固定 6 页，且页型顺序固定",
+    "突出端到端分诊流程、模块边界、升级与回退机制",
+    "以内部评审口径表达，不写营销式夸张收益",
+    "避免无法验证的精确 ROI 或行业指标",
+    "输出 outline.json、slides.json、deck.md、deck.pptx",
+    "必须至少执行一次搜索并记录到 research_notes.md"
+  ],
+  "keywords": [
+    "客服分诊",
+    "多渠道接入",
+    "意图识别",
+    "优先级判断",
+    "信息补全",
+    "技能路由",
+    "人工接管",
+    "知识检索",
+    "工作流编排",
+    "SLA"
+  ]
+}

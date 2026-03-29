@@ -1,0 +1,183 @@
+{
+  "topic": "OpenClaw 背景与核心能力概览",
+  "selected_theme": "graphite-focus",
+  "slides": [
+    {
+      "index": 1,
+      "type": "cover",
+      "title": "OpenClaw 能力全景",
+      "objective": "用一句话说明 OpenClaw 的定位与吸引力。",
+      "layout": "cover-hero",
+      "visual_hint": "深石墨渐变封面，左上窄橙色强调条，标题大字，底部双卡片说明关键词和适用对象。",
+      "blocks": [
+        {
+          "kind": "subtitle",
+          "text": "一个 self-hosted Gateway，把 WhatsApp、Telegram、Discord、iMessage 等聊天入口接到同一 AI Agent。"
+        },
+        {
+          "kind": "keywords",
+          "text": "关键词：multi-channel、agent-native、open source、随处可达。"
+        },
+        {
+          "kind": "audience",
+          "text": "适合希望通过熟悉消息入口调度个人助手、工具和设备能力的开发者与重度用户。"
+        }
+      ],
+      "references": [
+        "https://docs.openclaw.ai/"
+      ]
+    },
+    {
+      "index": 2,
+      "type": "background",
+      "title": "为什么是 OpenClaw",
+      "objective": "说明它为何不是另一个聊天壳，而是入口层方案。",
+      "layout": "problem-grid",
+      "visual_hint": "浅底问题卡三列排布，卡片边框硬朗，底部一条深色总结条收束 Gateway 结论。",
+      "blocks": [
+        {
+          "kind": "tension",
+          "text": "矛盾一：AI 助手若只存在单一 App，真实使用会输给每天更高频的聊天入口。"
+        },
+        {
+          "kind": "control",
+          "text": "矛盾二：完全托管虽然方便，但会削弱对会话、记忆、配置和 workspace 的控制。"
+        },
+        {
+          "kind": "answer",
+          "text": "OpenClaw 的回答是在中间放一个 Gateway，统一消息接入、路由和能力编排。"
+        },
+        {
+          "kind": "boundary",
+          "text": "官方 FAQ 同时给出边界：本地保存状态与记忆，但云模型和消息平台仍是外部服务。"
+        }
+      ],
+      "references": [
+        "https://docs.openclaw.ai/",
+        "https://docs.openclaw.ai/help/faq"
+      ]
+    },
+    {
+      "index": 3,
+      "type": "solution",
+      "title": "平台能力分层",
+      "objective": "拆开核心模块与扩展层。",
+      "layout": "architecture-map",
+      "visual_hint": "四层架构卡左右展开，层级清晰，橙色细线贯穿，强调系统边界与责任分工。",
+      "blocks": [
+        {
+          "kind": "gateway",
+          "text": "Gateway：统一接入渠道，按 bindings、accountId、sender 路由，并承接会话状态。"
+        },
+        {
+          "kind": "runtime",
+          "text": "Agent Runtime：在独立 workspace 运行 agent，加载 AGENTS.md、SOUL.md、USER.md 等上下文。"
+        },
+        {
+          "kind": "extensions",
+          "text": "Tools / Skills / Plugins：工具执行、技能补提示、插件扩展 channel、model、speech、image 等能力。"
+        },
+        {
+          "kind": "nodes",
+          "text": "Nodes / UI：Control UI 负责聊天与配置，移动 nodes 提供 Canvas、相机、语音和设备动作。"
+        }
+      ],
+      "references": [
+        "https://docs.openclaw.ai/tools",
+        "https://docs.openclaw.ai/concepts/features"
+      ]
+    },
+    {
+      "index": 4,
+      "type": "flow",
+      "title": "消息到执行闭环",
+      "objective": "说明消息如何进入、执行并返回。",
+      "layout": "process-chain",
+      "visual_hint": "横向流程链四步推进，箭头明确，右侧补一个窄栏说明 fallback 与本地持久化。",
+      "blocks": [
+        {
+          "kind": "ingress",
+          "text": "渠道消息先进入 Gateway，再按用户、绑定关系和 sender 路由到目标 agent。"
+        },
+        {
+          "kind": "model",
+          "text": "Agent 先选 primary model，失败时可按 fallback 顺序切换 provider 或别名模型。"
+        },
+        {
+          "kind": "execution",
+          "text": "执行阶段可调用 browser、web_search、exec、canvas、nodes、message 等内置工具。"
+        },
+        {
+          "kind": "return",
+          "text": "结果回写聊天渠道，同时把 sessions、memory、workspace 内容持久化在 Gateway 主机。"
+        }
+      ],
+      "references": [
+        "https://docs.openclaw.ai/concepts/models",
+        "https://docs.openclaw.ai/tools",
+        "https://docs.openclaw.ai/concepts/multi-agent"
+      ]
+    },
+    {
+      "index": 5,
+      "type": "value",
+      "title": "核心价值与边界",
+      "objective": "总结价值，也提示使用边界。",
+      "layout": "value-cards",
+      "visual_hint": "四张高对比价值卡构成 2x2 网格，其中最后一张使用更深底色强调边界说明。",
+      "blocks": [
+        {
+          "kind": "reach",
+          "text": "随处可达：一个 Gateway 连接多个聊天入口，助手不必依赖单独的新前端。"
+        },
+        {
+          "kind": "extend",
+          "text": "可扩展：插件可补充 channel、model provider、tools、skills、speech、image generation。"
+        },
+        {
+          "kind": "isolation",
+          "text": "可隔离：multi-agent routing 支持按 workspace、认证与 sessions 分离不同 agent。"
+        },
+        {
+          "kind": "boundary",
+          "text": "有边界：若接云模型或第三方消息平台，数据仍会发送到对应外部服务。"
+        }
+      ],
+      "references": [
+        "https://docs.openclaw.ai/tools",
+        "https://docs.openclaw.ai/concepts/multi-agent",
+        "https://docs.openclaw.ai/help/faq"
+      ]
+    },
+    {
+      "index": 6,
+      "type": "summary",
+      "title": "一句话带走",
+      "objective": "收束成定位、能力、场景三点。",
+      "layout": "closing-checklist",
+      "visual_hint": "左侧三条 checklist，右侧深色结论框，整体像技术产品说明的 closing slide。",
+      "blocks": [
+        {
+          "kind": "positioning",
+          "text": "定位：OpenClaw 是个人 AI 助手的 Gateway 层，不只是聊天机器人本身。"
+        },
+        {
+          "kind": "capability",
+          "text": "能力：它把多通道接入、模型切换、工具调用、节点设备和插件扩展放进同一控制面。"
+        },
+        {
+          "kind": "scenarios",
+          "text": "场景：适合做常驻助手、跨渠道工作流，或需要自控 workspace / memory / sessions 的环境。"
+        },
+        {
+          "kind": "takeaway",
+          "text": "结论：如果重点是“从任何入口使用自己的 AI 助手”，OpenClaw 很有代表性。"
+        }
+      ],
+      "references": [
+        "https://docs.openclaw.ai/",
+        "https://docs.openclaw.ai/help/faq"
+      ]
+    }
+  ]
+}

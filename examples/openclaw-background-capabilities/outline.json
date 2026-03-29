@@ -1,0 +1,56 @@
+{
+  "topic": "OpenClaw 背景与核心能力概览",
+  "audience": "对 AI Agent、开源助手与个人自动化感兴趣的技术与产品受众",
+  "tone": "专业简洁",
+  "selected_theme": "graphite-focus",
+  "slides": [
+    {
+      "index": 1,
+      "type": "cover",
+      "title": "OpenClaw 能力全景",
+      "objective": "用一句话建立 OpenClaw 的定位、对象与整场基调。",
+      "layout": "cover-hero",
+      "notes": "封面采用深石墨底和窄橙色强调条，先给出结论：OpenClaw 是把多聊天入口接入同一 AI Agent 的自托管 Gateway。副标题保留 self-hosted、multi-channel、agent-native 这三个识别词。"
+    },
+    {
+      "index": 2,
+      "type": "background",
+      "title": "为什么是 OpenClaw",
+      "objective": "解释它要解决的核心矛盾，而不是直接罗列功能。",
+      "layout": "problem-grid",
+      "notes": "背景页用三块问题卡组织“入口分散、控制权不足、能力难复用”，底部再用一个高对比结论框收束为 Gateway 思路。页面保留 Graphite Focus 的硬边框和清晰分区。"
+    },
+    {
+      "index": 3,
+      "type": "solution",
+      "title": "平台能力分层",
+      "objective": "把 OpenClaw 的核心模块和扩展层清楚拆开。",
+      "layout": "architecture-map",
+      "notes": "方案页按 Gateway、Agent Runtime、Tools/Skills/Plugins、Nodes/UI 四层展开，突出结构边界。每层只写最关键职责，避免把能力清单堆成长表。"
+    },
+    {
+      "index": 4,
+      "type": "flow",
+      "title": "消息到执行闭环",
+      "objective": "让观众一眼看懂消息如何进入、执行并返回。",
+      "layout": "process-chain",
+      "notes": "流程页采用强方向性的链式步骤，主路径写清渠道接入、路由、模型与工具执行、结果回写。右侧补一条细窄说明，点出 fallback、memory 和本地持久化。"
+    },
+    {
+      "index": 5,
+      "type": "value",
+      "title": "核心价值与边界",
+      "objective": "把收益和边界同时讲清，避免过度包装。",
+      "layout": "value-cards",
+      "notes": "价值页用四张对比鲜明的卡片表达“随处可达、可扩展、可隔离、有边界”。语气保持克制，强调可感知价值，不写未经验证的指标。"
+    },
+    {
+      "index": 6,
+      "type": "summary",
+      "title": "一句话带走",
+      "objective": "收束定位、能力和适用场景，形成明确结论。",
+      "layout": "closing-checklist",
+      "notes": "总结页左侧用三行 checklist 收束，右侧用一个深色结论框再次强调 OpenClaw 的代表性价值。整体像技术产品说明的 closing slide，而不是销售口号页。"
+    }
+  ]
+}
