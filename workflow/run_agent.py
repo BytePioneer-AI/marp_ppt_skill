@@ -166,6 +166,14 @@ def format_theme_options(themes: list[dict]) -> str:
         lines.append(f"## {index}. {theme['name']} (`{theme['id']}`)")
         lines.append(f"- Fit: {', '.join(theme.get('fit', []))}")
         lines.append(f"- Tone: {', '.join(theme.get('tone', []))}")
+        lines.append(f"- Design direction: {theme.get('design_direction', '')}")
+        lines.append(f"- Signature motif: {theme.get('signature_motif', '')}")
+        font = theme.get("font", {})
+        lines.append(
+            "- Typography: "
+            f"heading {font.get('heading')}, "
+            f"body {font.get('body')}"
+        )
         lines.append(f"- Style hint: {theme.get('style_hint', '')}")
         palette = theme.get("palette", {})
         lines.append(
@@ -174,6 +182,10 @@ def format_theme_options(themes: list[dict]) -> str:
             f"secondary {palette.get('secondary')}, "
             f"accent {palette.get('accent')}"
         )
+        if theme.get("layout_principles"):
+            lines.append("- Layout principles: " + "; ".join(theme.get("layout_principles", [])))
+        if theme.get("avoid"):
+            lines.append("- Avoid: " + "; ".join(theme.get("avoid", [])))
         lines.append("")
     lines.append("Pick one theme before running the outline and content skills.")
     lines.append("")

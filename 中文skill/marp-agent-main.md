@@ -41,6 +41,9 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 - 根据主题、受众和风格，从 `configs/themes.yaml` 中对主题进行匹配
 - 恰好推荐 3 个主题
 - 为每个主题给出一句理由
+- 不要只区分颜色，还要明确区分视觉方向
+- 对每个候选主题，都要用易懂语言说明它的 `design_direction`、`signature_motif` 和字体组合
+- 不要给出 3 个几乎一样的安全型商务主题
 - 写入或更新 `theme-options.md`
 
 ### 阶段 3：准备研究记录
@@ -71,6 +74,13 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 - 然后调用 `marp-outline` 生成并校验 `outline.json`
 - 再调用 `marp-content` 生成 `slides.json`、`deck.md`，完成校验，并导出最终的 `deck.pptx`
 - 不要把 `deck.md` 视为任务完成。只有下游导出成功后，整条工作流才算真正交付完成。
+
+## 设计取向
+
+- 把主题选择视为选择一套完整视觉系统，而不只是换一个色板。
+- 使用 `configs/themes.yaml` 中的视觉字段，保持每个主题有明确的审美立场。
+- 优先选择有记忆点的封面母题、清晰层次和明确内容气质的主题表达。
+- 避免生成那种“标准商务模板感”的 AI 审美，例如系统字体、平均用力的布局和没有视觉焦点的页面。
 
 ## 链路追踪
 
@@ -110,3 +120,4 @@ description: "当用户希望生成 Marp 演示文稿、PPT、slides 或 deck �
 - 通过下游技能保持演示文稿固定为 6 页
 - 未经搜索，不要编造引用或精确指标
 - 不要把 `deck.md` 或 `slides.json` 声称为最终交付物
+- 只有在仓库真的加入对应实现链路时，才可以承诺 Tailwind 或其他 Web-only 样式能力

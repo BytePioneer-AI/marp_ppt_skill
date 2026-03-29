@@ -11,6 +11,7 @@ description: "当演示文稿简报已经存在，并且你需要生成整份文
 
 - `brief.json`
 - `research_notes.md`
+- `configs/themes.yaml`
 - `configs/page_rules.yaml`
 - `configs/generation_rules.yaml`
 
@@ -30,6 +31,12 @@ description: "当演示文稿简报已经存在，并且你需要生成整份文
 3. 按固定的 6 页顺序写入 `outline.json`。
 4. 运行 `python scripts/validate_outline.py <outline.json>`。
 5. 只有在校验通过后，才记录完成并交接给 `marp-content`。
+
+## 设计对齐
+
+- 结合 `brief.json` 中的已选主题和 `configs/themes.yaml`，决定每一页的大纲布局和写作提示。
+- `outline.json` 里的 `layout` 和 `notes` 应体现所选主题的 `design_direction`、`signature_motif` 和 `layout_principles`。
+- 6 页之间要有视觉变化，但整体风格必须一致，不要让所有页都退化成同一种通用卡片网格。
 
 ## 搜索要求
 
@@ -69,6 +76,7 @@ description: "当演示文稿简报已经存在，并且你需要生成整份文
 - 标题必须简洁
 - 页面类型顺序必须与要求一致
 - `notes` 用于指导写作，不应直接成为页面正文
+- `notes` 还应包含足够的视觉意图，便于 `marp-content` 保持主题气质
 - 不要在这个技能中写入 `slides.json`、`deck.md` 或 `deck.pptx`
 
 ## 输出约定

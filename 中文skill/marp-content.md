@@ -63,6 +63,23 @@ description: "当已存在经确认的大纲，并且你需要将其扩展为结
 - 每一页都应通过布局或 HTML 结构体现出明确的视觉呈现方式
 - 编写 `deck.md` 时，要保证它可直接用于 `python workflow/run_agent.py export --run <run-dir>`
 
+## 设计系统规则
+
+- 把选中主题视为完整视觉系统，而不只是配色：必须读取并体现 `palette`、`font`、`design_direction`、`signature_motif`、`layout_principles`、`avoid`。
+- 整份 6 页文稿必须保持一个清晰且一致的审美方向，不要混搭互不相干的风格。
+- 优先把样式集中写在 Marp frontmatter 的 `style: |` 中，并建立语义类名，例如 `.hero`、`.section-grid`、`.timeline`、`.callout`、`.metric-card`。
+- 重点通过标题层次、文字密度、留白、分组、背景和边界建立质感，而不是堆叠装饰。
+- 不同页型必须有不同构图：
+  - 封面：有记忆点标题、受众提示和一个清晰主视觉母题
+  - 背景页：通过对比、张力或问题卡片建立问题框架
+  - 方案页：体现结构分组、能力栈或模块图式
+  - 流程页：有明显顺序感和方向感
+  - 价值页：用收益卡片、前后对比或结果分组来表达价值
+  - 总结页：用简洁清单加收束型 callout 完成落点
+- 优先使用能稳定导出到 PPT 的背景、边框、渐变和分组方式。
+- 避免“AI 默认审美”：普通蓝白模板、系统字体、平均用力的卡片堆砌、没有视觉焦点的页面。
+- 不要依赖 hover、scroll 触发、交互动效，也不要默认 Tailwind utility class 可直接生效，除非仓库真的加入了 Tailwind 构建链。
+
 ## 搜索策略
 
 - 如果 `brief.json` 中的 `search_mode` 是 `required`，则在内容生成前必须至少完成一次 Codex 内置网页搜索。

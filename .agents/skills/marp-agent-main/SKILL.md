@@ -41,6 +41,9 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 - Score themes from `configs/themes.yaml` against the topic, audience, and tone.
 - Recommend exactly 3 themes.
 - Give each theme a one-line rationale.
+- Make the visual differences explicit, not just the palette differences.
+- For each candidate, surface its `design_direction`, `signature_motif`, and font pairing in plain language.
+- Do not present three near-identical safe corporate themes.
 - Write or update `theme-options.md`.
 
 ### Stage 3. Prepare research log
@@ -71,6 +74,13 @@ Turn a short user brief into a ready-to-run deck generation task, then route it 
 - Then invoke `marp-outline` to write and validate `outline.json`.
 - Then invoke `marp-content` to write `slides.json`, `deck.md`, validate both files, and export the final `deck.pptx`.
 - Do not treat `deck.md` as final completion. The workflow is only fully delivered after downstream export succeeds.
+
+## Design framing
+
+- Treat theme selection as choosing a visual system, not just a color palette.
+- Use `configs/themes.yaml` to preserve a distinct aesthetic point of view for the chosen theme.
+- Favor themes with a memorable cover motif, strong hierarchy, and a clear content personality.
+- Avoid generic AI deck aesthetics such as bland system-font business slides, evenly weighted layouts, and slides that have no focal point.
 
 ## Trace logging
 
@@ -110,3 +120,4 @@ This skill must not claim the PPT is finished. `deck.pptx` is produced later by 
 - Keep the deck fixed at 6 slides through downstream skills
 - Do not invent citations or exact metrics without searching
 - Do not claim that `deck.md` or `slides.json` is the final deliverable
+- Do not promise Tailwind or web-only styling capabilities unless the repo explicitly adds that implementation path

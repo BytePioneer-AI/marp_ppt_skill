@@ -17,6 +17,15 @@ themes:
     font:
       heading: "Aptos Display"
       body: "Aptos"
+    design_direction: "高层简报感的编辑式版面，强调决策层次和信息边界。"
+    signature_motif: "深色渐变封面、细分隔线、带阴影的结构卡片。"
+    layout_principles:
+      - "用大标题和留白建立层次，不要把信息平均摊平。"
+      - "内容页优先使用双栏、决策卡片和边界线。"
+      - "强调结论和判断，而不是堆装饰元素。"
+    avoid:
+      - "避免活泼玩具感插画或过多圆润装饰。"
+      - "避免所有模块同等权重、没有视觉焦点。"
     style_hint: "深色封面，浅色内容页，强调结构、边界和决策信息。"
 
   - id: trust-teal
@@ -37,6 +46,15 @@ themes:
     font:
       heading: "Aptos"
       body: "Aptos"
+    design_direction: "面向客户的清洁型方案页，强调可信、克制和友好秩序。"
+    signature_motif: "浅青色背景、柔和边框、干净的信息卡片和价值徽标。"
+    layout_principles:
+      - "优先使用整齐卡片、分组信息和充足留白。"
+      - "价值页和总结页要有明显的信任感 callout。"
+      - "用柔和对比而不是强冲突色制造层次。"
+    avoid:
+      - "避免过重的科技霓虹感和高压深色背景。"
+      - "避免内容块过密，破坏客户演示的轻量感。"
     style_hint: "以信任感和清晰度为主，适合客户方案和价值表达。"
 
   - id: graphite-focus
@@ -57,6 +75,15 @@ themes:
     font:
       heading: "Bahnschrift"
       body: "Aptos"
+    design_direction: "极简工业感版式，强调高对比、流程感和模块切分。"
+    signature_motif: "石墨灰主色、硬朗分栏、窄色条强调和流程步骤块。"
+    layout_principles:
+      - "减少装饰，把注意力集中在流程和结构。"
+      - "允许更硬朗的网格和边框，不追求柔和氛围。"
+      - "让每页都能一眼看到主路径或主模块。"
+    avoid:
+      - "避免花哨渐变和多余质感。"
+      - "避免文档感长段落，稀释极简方向。"
     style_hint: "高对比、低装饰，适合强调流程和模块边界。"
 
   - id: commerce-slate
@@ -77,6 +104,15 @@ themes:
     font:
       heading: "Cambria"
       body: "Aptos"
+    design_direction: "商务提案风格，强调稳重骨架中的少量亮点。"
+    signature_motif: "石板灰底色、橙色重点标签、经典标题字重和总结框。"
+    layout_principles:
+      - "以稳重网格为主，只在关键结论处使用亮色。"
+      - "价值页强调对比和收益归纳，不做炫技排版。"
+      - "封面和总结页可以更像正式提案文件。"
+    avoid:
+      - "避免过度科技化的发光和未来感元素。"
+      - "避免满页高饱和亮色削弱商务稳定感。"
     style_hint: "稳重中带一点商务亮点，适合价值页和总结页。"
 
   - id: signal-red
@@ -97,6 +133,15 @@ themes:
     font:
       heading: "Segoe UI Semibold"
       body: "Segoe UI"
+    design_direction: "结论先行的策略汇报风格，强调紧迫性、风险和行动。"
+    signature_motif: "深红色强调条、风险标签、行动清单和强结论封面。"
+    layout_principles:
+      - "每页都要有明确态度，不做温吞铺陈。"
+      - "问题、风险、行动建议要比背景描述更醒目。"
+      - "多用结论框、状态标签和强对比引导视线。"
+    avoid:
+      - "避免柔和无冲突的商务语气。"
+      - "避免弱化红色信号感，导致主题失焦。"
     style_hint: "适合强调问题紧迫性和行动建议。"
 
   - id: sage-brief
@@ -117,5 +162,13 @@ themes:
     font:
       heading: "Georgia"
       body: "Aptos"
+    design_direction: "文档式知识简报，强调阅读节奏、注释感和轻学术气质。"
+    signature_motif: "纸感浅底、衬线标题、注释块和知识卡片。"
+    layout_principles:
+      - "更像高质量知识页，而不是销售型演示。"
+      - "允许适度文字密度，但要用层次和注释拆开。"
+      - "通过标题、引言和知识块建立阅读路径。"
+    avoid:
+      - "避免销售提案式的强推销语气。"
+      - "避免过多装饰卡片，破坏文档感。"
     style_hint: "偏文档型，适合解释概念、流程和知识体系。"
-

@@ -27,3 +27,14 @@ quality_gates:
   - "单页不要变成长文档"
   - "Marp frontmatter 必须完整"
   - "每页都给出 visual_hint，避免纯文本思路"
+
+design_system:
+  must_do:
+    - "选中主题后，必须继承并体现 themes.yaml 中的 palette、font、design_direction、signature_motif。"
+    - "优先用 Marp frontmatter 的 style block 和语义 CSS 类组织样式，不要把样式碎片化写进正文。"
+    - "每种页型都要有明确构图：封面有主视觉锚点，背景有问题框架，方案有结构图式，流程有方向感，价值有对比或卡片，总结有收束 callout。"
+    - "优先通过字体层次、留白、分组、背景和边界建立质感，而不是依赖花哨效果。"
+  avoid:
+    - "不要生成缺乏焦点的通用商务蓝白模板。"
+    - "不要默认系统字体、平均用力的卡片堆砌和没有记忆点的封面。"
+    - "不要依赖 hover、scroll、交互动画或 Tailwind 运行时这类不稳定的 Web-only 能力。"
